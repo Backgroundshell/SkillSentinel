@@ -109,15 +109,20 @@ Changes under testing include:
 
 Initial automated checks passed, but Windows GUI and end-to-end testing remain pending. Test builds are not automatically promoted to stable releases.
 
-## Proposed local AI integration (not confirmed)
+## Proposed AI integration (not confirmed)
 
-An optional, user-configured local AI model is being considered as a secondary code-review layer alongside NVIDIA SkillSpector. This feature is **not implemented or approved for release**.
+An optional, user-configured AI model is being considered as a secondary code-review layer alongside NVIDIA SkillSpector. This feature is **not implemented or approved for release**.
 
-The proposed approach would retain original static-analysis results and present local AI observations separately, allowing contextual review of suspicious code and possible false positives without automatically suppressing findings or declaring code safe.
+Two integration options are under consideration:
 
-The integration would be optional, with the model and its configuration selected by the user. Local operation is intended to keep review data on the user's machine; actual privacy and behavior would depend on the selected model, runtime and configuration.
+- **Local AI:** Connect to a user-selected model running on their own machine.
+- **External AI API:** Connect to a user-selected remote AI provider using their own API credentials and model configuration.
 
-**AI limitations and responsibility:** User-provided AI models can hallucinate, misinterpret code, overlook malicious behavior, produce false positives, or be influenced by untrusted content. Their output must be treated as advisory and independently reviewed. SkillSentinel does not certify third-party models, warrant the accuracy of their outputs, or assume responsibility for errors attributable to user-selected AI models or decisions based solely on their responses. Use any future AI integration mindfully, with awareness of the model's limitations. This notice does not override applicable legal rights or obligations.
+The proposed approach would retain original static-analysis results and present AI observations separately, allowing contextual review of suspicious code and possible false positives without automatically suppressing findings or declaring code safe.
+
+AI integration would be disabled by default. Local operation is intended to keep review data on the user's machine; actual privacy and behavior would depend on the selected model, runtime and configuration. External API use would require explicit opt-in and informed consent before source content is sent to a third party. Provider usage charges, data retention and privacy policies may apply. Credentials must be stored securely and excluded from reports, logs and version control. Sensitive files and secrets must not be submitted without authorization.
+
+**AI limitations and responsibility:** User-selected AI models and API services can hallucinate, misinterpret code, overlook malicious behavior, produce false positives, or be influenced by untrusted content. Their output must be treated as advisory and independently reviewed. SkillSentinel does not certify third-party models or providers, warrant the accuracy of their outputs, or assume responsibility for errors attributable to user-selected AI services or decisions based solely on their responses. Use any future AI integration mindfully, with awareness of the model's limitations. This notice does not override applicable legal rights or obligations.
 
 ## Roadmap
 
