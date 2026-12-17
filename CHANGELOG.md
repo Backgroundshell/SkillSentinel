@@ -1,7 +1,7 @@
 # Changelog
 
 ## Repository initialization
-All five historical executables archived and released as private prereleases. Original asset hashes verified; historical source recovery and full Windows test coverage remain pending.
+All five historical executables archived and published as releases (originally prereleases). Original asset hashes verified; historical source recovery and full Windows test coverage remain pending.
 
 ## Historical versions (published prereleases)
 - v0.1.0: initial folder scanner; Windows report-output incompatibility.
