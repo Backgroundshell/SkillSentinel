@@ -2,27 +2,139 @@
 
 **Current version: [Latest release](https://github.com/Backgroundshell/SkillSentinel/releases/latest)**
 
-[Current Windows launcher](https://github.com/Backgroundshell/SkillSentinel/releases/latest) | [All versions and release history](https://github.com/Backgroundshell/SkillSentinel/releases)
+[Current Windows launcher](https://github.com/Backgroundshell/SkillSentinel/releases/latest) | [All versions and release history](https://github.com/Backgroundshell/SkillSentinel/releases) | [Development test branch](https://github.com/Backgroundshell/SkillSentinel/tree/test/v0.4.2)
 
-SkillSentinel is a security scanner for AI agent skills, powered by NVIDIA SkillSpector. Designed for comprehensive threat detection, parallel scanning, contextual analysis, and minimising false positives and negatives without compromising security or privacy.
+SkillSentinel is a Windows security-scanning frontend for AI agent skills, powered by NVIDIA SkillSpector. It provides bulk discovery, parallel static inspection, structured reports, and mechanisms for distinguishing findings from incomplete analysis. Its goal is to reduce missed threats and unnecessary false alarms, without treating any automated verdict as proof of safety.
 
 ## AI development disclosure
 
 SkillSentinel was created using AI under the project owner's direction.
 
-## Status
-The original five Windows launchers (v0.1.0 through v0.4.1) are preserved in private GitHub [releases](https://github.com/Backgroundshell/SkillSentinel/releases). Their executable SHA-256 digests match the original builds. The [latest release](https://github.com/Backgroundshell/SkillSentinel/releases/latest) link always follows GitHub's latest non-prerelease designation. Check release notes for testing status; Latest does not imply stable or security-certified. See [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md) for hashes. Historical build source snapshots have not yet been imported.
+## Project status
 
-## Usage (historical v4 workflow)
-1. Install Python for Windows with Tkinter and the trusted SkillSpector 2.14.0 engine.
-2. Obtain the corresponding original executable from the private Releases page and launch it.
-3. Select the skills directory and worker count. Enable full scan for fresh inspection.
-4. Start scanning and review the summary, individual JSON reports, logs and additional-review inventory.
-5. Treat incomplete inspection as inconclusive. Never execute untrusted skills to test them.
+The five original Windows launchers (v0.1.0 through v0.4.1) are preserved in GitHub [releases](https://github.com/Backgroundshell/SkillSentinel/releases). Their executable SHA-256 digests match the original builds. The [latest release](https://github.com/Backgroundshell/SkillSentinel/releases/latest) link follows GitHub's latest non-prerelease designation automatically. Latest does not imply stable, fully tested, or security-certified.
 
-Static scanning is not proof of safety. Historical launchers are unsigned and require Windows verification before distribution.
+The v0.4.2 test build is maintained separately from the release channel. Historical launchers are unsigned; full Windows GUI validation remains pending. See [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md) for artifact hashes and historical build details.
 
-## Version policy
-Preserve original versions, source where recoverable, checksums and test results. Use version tags and private releases where supported. Never rewrite historical releases or commit personal scan reports or credentials.
+## System requirements
 
-See [ROADMAP.md](ROADMAP.md), [SECURITY.md](SECURITY.md) and [CHANGELOG.md](CHANGELOG.md).
+| Component | Requirement |
+| --- | --- |
+| Operating system | Windows |
+| Runtime | Python with Tcl/Tk (Python 3.12 or 3.13 preferred) |
+| Analysis engine | SkillSpector 2.14.0 |
+| Permissions | Standard user; administrator privileges are not required for normal scanning |
+| Storage | Space for source files, generated reports and local engine installation |
+| Network | Required for installing dependencies when not already installed; no LLM is configured in the current static scanning mode |
+
+The executable is a Python-based launcher, not a fully self-contained runtime. The launcher can install the pinned engine in a per-user virtual environment. Consult the corresponding release notes for differences between historical builds.
+
+## Technical architecture
+
+SkillSentinel orchestrates the external SkillSpector engine rather than replacing it with its own detection engine.
+
+1. **Discovery:** Locate skill folders and supported skill inputs. Generate an inventory of related manifests, dependencies, hooks and MCP configurations for additional review.
+2. **Precheck:** Identify inputs, record scan metadata and check for potential duplicate content.
+3. **Scheduling:** Process independent scan jobs using a configurable worker pool.
+4. **Inspection:** Run the pinned engine in static-analysis mode, without automatically activating or executing the skills being inspected.
+5. **Collection:** Preserve engine findings, diagnostic output, exit status, duration and input identity.
+6. **Reporting:** Aggregate individual results into summaries; distinguish errors, findings, and incomplete or duplicate inspections.
+
+Exact-content deduplication can reuse an eligible result only when content and the original result meet the relevant validation conditions. A duplicate is not an independent analysis. Inventory entries are not equivalent to completed security inspections.
+
+## Features (v0.4.1)
+
+- Recursive skill discovery and bulk scanning.
+- Parallel workers selected using a dropdown, with a CPU-dependent upper limit.
+- Dynamic progress and estimated completion time.
+- Full-scan option for fresh inspection.
+- Exact-content duplicate detection.
+- Individual JSON results and diagnostic logs.
+- Operation-log viewer.
+- Additional-review inventory for related security-sensitive files.
+- Local report storage.
+
+## Usage
+
+1. Install Python for Windows with Tkinter available.
+2. Open the [latest release](https://github.com/Backgroundshell/SkillSentinel/releases/latest) and obtain the corresponding original Windows executable.
+3. Launch SkillSentinel and install the pinned SkillSpector dependency if required.
+4. Select the skills input directory and desired worker count. Enable full scan when a fresh inspection is required.
+5. Start scanning and review the summary, individual findings, diagnostic logs and additional-review inventory.
+
+## Report structure
+
+Bulk reports in v0.4.1 are stored under:
+
+```text
+%LOCALAPPDATA%\AIWorkflow\SkillSpector\bulk-reports\
+```
+
+Each scan uses a separate timestamped directory.
+
+| Artifact | Purpose |
+| --- | --- |
+| `summary.txt` | Human-readable scan overview |
+| `summary.csv` | Per-input results, paths, duration and status |
+| `precheck.csv` | Input precheck and identification data |
+| `discovery.txt` | Discovery diagnostics |
+| `additional_review.csv` | Files and configurations requiring further review |
+| Numbered `.json` files | Individual structured engine findings |
+| Numbered `.log` files | Individual scan diagnostics |
+
+Raw output and session-level diagnostics may also be retained. Reports may contain sensitive local paths, source content or other project information.
+
+## Security model and interpretation
+
+- Static analysis examines available content without intentionally executing untrusted skills.
+- A successful engine exit is not evidence that the inspected code is harmless.
+- A finding can be a genuine threat, a false positive, or an observation requiring context.
+- An incomplete scan, malformed report, or engine failure is inconclusive, not clean.
+- An exact-content duplicate is not additional independent evidence.
+- Original findings and diagnostic information should remain available for review.
+
+SkillSentinel cannot guarantee detection of all malicious behavior, vulnerabilities, hidden dependencies, or novel threats. It is not a substitute for independent security review.
+
+## Development and testing
+
+The [v0.4.2 test branch](https://github.com/Backgroundshell/SkillSentinel/tree/test/v0.4.2) is separate from the current release and contains the experimental launcher, source, build tooling and focused tests.
+
+Changes under testing include:
+
+- SkillSentinel branding and a named test executable.
+- Verified ZIP archives of completed scan reports.
+- Scan-history management with explicit deletion confirmation.
+- Separate test report storage to avoid modifying historical production reports.
+- Explicit inspection-coverage reporting and more conservative duplicate-result handling.
+
+Initial automated checks passed, but Windows GUI and end-to-end testing remain pending. Test builds are not automatically promoted to stable releases.
+
+## Proposed local AI integration (not confirmed)
+
+An optional, user-configured local AI model is being considered as a secondary code-review layer alongside NVIDIA SkillSpector. This feature is **not implemented or approved for release**.
+
+The proposed approach would retain original static-analysis results and present local AI observations separately, allowing contextual review of suspicious code and possible false positives without automatically suppressing findings or declaring code safe.
+
+The integration would be optional, with the model and its configuration selected by the user. Local operation is intended to keep review data on the user's machine; actual privacy and behavior would depend on the selected model, runtime and configuration.
+
+**AI limitations and responsibility:** User-provided AI models can hallucinate, misinterpret code, overlook malicious behavior, produce false positives, or be influenced by untrusted content. Their output must be treated as advisory and independently reviewed. SkillSentinel does not certify third-party models, warrant the accuracy of their outputs, or assume responsibility for errors attributable to user-selected AI models or decisions based solely on their responses. Use any future AI integration mindfully, with awareness of the model's limitations. This notice does not override applicable legal rights or obligations.
+
+## Roadmap
+
+Further improvements under consideration include resource-limited scan retries, independent static analyzers, dependency and secret review, broader configuration auditing, controlled false-positive and false-negative benchmarks, and a standalone Windows distribution. These are development goals, not current guarantees.
+
+See [ROADMAP.md](ROADMAP.md) for additional details.
+
+## Version and distribution policy
+
+Preserve original executables, checksums, release notes, and source snapshots where recoverable. Historical build source snapshots have not yet been independently imported and verified for each tag. Development builds are kept separate from published releases until testing is completed.
+
+Never commit credentials or personal scan reports. Review access permissions before sharing reports or builds.
+
+## Documentation
+
+- [Changelog](CHANGELOG.md)
+- [Release manifest and SHA-256 checksums](RELEASE-MANIFEST.md)
+- [Security policy](SECURITY.md)
+- [Roadmap](ROADMAP.md)
+- [Test branch documentation](https://github.com/Backgroundshell/SkillSentinel/blob/test/v0.4.2/TESTING.md)
