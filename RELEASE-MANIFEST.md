@@ -18,4 +18,4 @@ These are the original historical launcher artifacts, mapped to SkillSentinel's 
 - **v0.4.0:** Parallel scanning, worker activity and progress. A historical user scan completed, but some inspections were incomplete.
 - **v0.4.1:** Read-only worker dropdown, dynamic ETA, operation-log viewing, removed animated activity indicator and GUI build button. Windows GUI validation pending.
 
-Use original executable names so archived artifacts remain identifiable. Never execute untrusted skills or treat clean static analysis as a safety guarantee. Historical source and executable association must be documented separately. Private distribution only; do not attach personal scan reports or secrets.
+Use original executable names so archived artifacts remain identifiable. Never execute untrusted skills or treat clean static analysis as a safety guarantee. Historical source and executable association must be documented separately. Do not attach personal scan reports or secrets.
