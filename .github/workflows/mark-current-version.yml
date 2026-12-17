@@ -1,0 +1,20 @@
+name: Mark v0.4.1 as current
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/mark-current-version.yml']
+permissions:
+  contents: write
+jobs:
+  current:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Mark existing release as latest
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release view v0.4.1 --repo "$GITHUB_REPOSITORY" --json body --jq .body | sed 's/; prerelease only\./; current development build, Windows testing pending./' > "$RUNNER_TEMP/notes.md"
+          gh release edit v0.4.1 --repo "$GITHUB_REPOSITORY" --prerelease=false --latest --notes-file "$RUNNER_TEMP/notes.md"
