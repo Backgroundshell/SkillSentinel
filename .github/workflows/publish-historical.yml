@@ -1,0 +1,52 @@
+name: Publish historical prereleases
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-historical.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: skillsentinel-historical-releases
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ARCHIVE_COMMIT: 27b9342af8c4febe1c54c46c18671ea951de7575
+    steps:
+      - name: Checkout verified archive
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 27b9342af8c4febe1c54c46c18671ea951de7575
+          persist-credentials: false
+      - name: Verify archive integrity and publish missing prereleases
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum --check <<'CHECKSUMS'
+          1a4c672e9cacc6380df7eb70940c2ce6cefcd3db9290b4ee1793eb0954808cf7  archive/v0.1.0/SkillSpector_Folder_Scanner.exe
+          a581a90bcbe8c3dc3a9b39eb9219d0b8f31f1c4b0ecf49d677ff0b42be533f71  archive/v0.2.0/SkillSpector_Folder_Scanner_v2.exe
+          a99cbd4c9c92e43ff3bb17242bbd4be7ea42e4dc7da3c9783ef95c5f8619f3d0  archive/v0.3.0/SkillSpector_Folder_Scanner_v3.exe
+          ff986f762309bc417d15ef7d3d4ccf916dcbe7f4738770652f5f4ed749ad62c3  archive/v0.4.0/AI_Skill_Scanner_v4_Launcher.exe
+          64094a0b6d83af18baa6a5cae12d0813665e08c12a11305f75bc04a8d81063cc  archive/v0.4.1/AI_Skill_Scanner_v4.1_Launcher.exe
+          CHECKSUMS
+          for tag in v0.1.0 v0.2.0 v0.3.0 v0.4.0 v0.4.1; do
+            case "$tag" in
+              v0.1.0) note='Initial folder scanner; known historical report-output compatibility problems.' ;;
+              v0.2.0) note='Report capture workaround.' ;;
+              v0.3.0) note='Exact-content deduplication and additional review inventory.' ;;
+              v0.4.0) note='Parallel scanning, active workers and progress; some historical inspections were incomplete.' ;;
+              v0.4.1) note='Worker dropdown, dynamic ETA, operation-log viewing, and simplified UI.' ;;
+            esac
+            asset=(archive/"$tag"/*.exe)
+            digest=$(sha256sum "${asset[0]}" | cut -d' ' -f1)
+            if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "Release already exists; leaving unchanged: $tag"
+              continue
+            fi
+            printf '%s\n\nOriginal historical Windows launcher. Unsigned and not fully independently retested; prerelease only. SHA-256: %s\n\nStatic scan results are not a safety guarantee. The automatically generated source archive contains the historical archive repository snapshot, not version-specific verified source.\n' "$note" "$digest" > "$RUNNER_TEMP/notes.md"
+            gh release create "$tag" "${asset[0]}" --repo "$GITHUB_REPOSITORY" --target "$ARCHIVE_COMMIT" --prerelease --title "SkillSentinel $tag" --notes-file "$RUNNER_TEMP/notes.md"
+          done
