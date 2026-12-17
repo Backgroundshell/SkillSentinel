@@ -1,0 +1,11 @@
+__pycache__/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+bulk-reports/
+scan-reports/
+*.log
+build/
+dist/
