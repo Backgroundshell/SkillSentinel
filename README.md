@@ -3,11 +3,11 @@
 SkillSentinel is a private security scanner for AI agent skills, powered by NVIDIA SkillSpector. Designed for comprehensive threat detection, parallel scanning, contextual analysis, and minimizing false positives and negatives without compromising security or privacy.
 
 ## Status
-Historical Windows launchers are pending import. No runnable release is currently published in this repository.
+Five historical Windows launchers are published as private GitHub [prereleases](https://github.com/Backgroundshell/SkillSentinel/releases), v0.1.0 through v0.4.1. All executable asset SHA-256 digests match the original builds. v0.4.1 is the current historical version; v0.4.2 is planned. See [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md) for hashes. Historical build source snapshots have not yet been imported.
 
 ## Usage (historical v4 workflow)
 1. Install Python for Windows with Tkinter and the trusted SkillSpector 2.14.0 engine.
-2. Launch the archived Windows scanner once available.
+2. Obtain the corresponding original executable from the private Releases page and launch it.
 3. Select the skills directory and worker count. Enable full scan for fresh inspection.
 4. Start scanning and review the summary, individual JSON reports, logs and additional-review inventory.
 5. Treat incomplete inspection as inconclusive. Never execute untrusted skills to test them.
