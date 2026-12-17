@@ -3,10 +3,10 @@
 ## Repository initialization
 All five historical executables archived and published as releases (originally prereleases). Original asset hashes verified; historical source recovery and full Windows test coverage remain pending.
 
-## Historical versions (published prereleases)
+## Historical versions
 - v0.1.0: initial folder scanner; Windows report-output incompatibility.
 - v0.2.0: stdout report capture workaround.
 - v0.3.0: folder fingerprint deduplication and additional-review inventory.
 - v0.4.0: parallel workers, progress and ETA.
 - v0.4.1: UI refinements, worker dropdown and log access.
-- v0.4.2: planned; see ROADMAP.md.
+- v0.4.2: test candidate on the separate development branch; Windows validation pending. See ROADMAP.md.
