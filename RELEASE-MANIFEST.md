@@ -1,6 +1,6 @@
 # Historical release manifest
 
-These are the original historical launcher artifacts, mapped to SkillSentinel's semantic versioning. The files passed PE header and embedded ZIP integrity checks. They have not been independently security-certified or fully retested on Windows; publish as prereleases. This manifest does not imply actual GitHub release publication.
+These are the original historical launcher artifacts, mapped to SkillSentinel's semantic versioning. The files passed PE header and embedded ZIP integrity checks. They have not been independently security-certified or fully retested on Windows; publish as prereleases. All five [GitHub prereleases](https://github.com/Backgroundshell/SkillSentinel/releases) have been published; each asset digest was verified against this manifest.
 
 | Tag | Original filename | Bytes | SHA-256 |
 | --- | --- | ---: | --- |
