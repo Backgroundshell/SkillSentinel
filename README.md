@@ -6,6 +6,10 @@
 
 SkillSentinel is a private security scanner for AI agent skills, powered by NVIDIA SkillSpector. Designed for comprehensive threat detection, parallel scanning, contextual analysis, and minimizing false positives and negatives without compromising security or privacy.
 
+## AI development disclosure
+
+SkillSentinel was created using AI under the project owner's direction.
+
 ## Status
 The original five Windows launchers (v0.1.0 through v0.4.1) are preserved in private GitHub [releases](https://github.com/Backgroundshell/SkillSentinel/releases). Their executable SHA-256 digests match the original builds. The [latest release](https://github.com/Backgroundshell/SkillSentinel/releases/latest) link always follows GitHub's latest non-prerelease designation. Check release notes for testing status; Latest does not imply stable or security-certified. See [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md) for hashes. Historical build source snapshots have not yet been imported.
 
