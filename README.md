@@ -1,5 +1,7 @@
 # SkillSentinel
 
+**English** | [Українська](README.uk.md)
+
 > **Test branch:** v0.4.2 candidate. See [TESTING.md](TESTING.md). This is not the latest published release.
 
 **Current version: [Latest release](https://github.com/Backgroundshell/SkillSentinel/releases/latest)**

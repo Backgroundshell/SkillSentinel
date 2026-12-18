@@ -1,5 +1,7 @@
 # SkillSentinel v0.4.2 — developer and test documentation
 
+**English** | [Українська](TESTING.uk.md)
+
 **Test candidate 1 — not a published GitHub Release.** The current public release remains v0.4.1. Windows GUI and end-to-end testing are pending. This branch is intended for code review and acceptance testing before promotion.
 
 ## Source layout

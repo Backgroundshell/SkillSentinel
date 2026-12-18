@@ -1,5 +1,7 @@
 # v4.2 (planned)
 
+**English** | [Українська](ROADMAP.uk.md)
+
 - SkillSentinel branding and named Windows executable.
 - Manage previous scans with deletion confirmation; ZIP completed reports and verify integrity before removing originals.
 - Preserve all security checks, findings and logs.

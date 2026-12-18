@@ -1,5 +1,7 @@
 # Historical release manifest
 
+**English** | [Українська](RELEASE-MANIFEST.uk.md)
+
 These are the original historical launcher artifacts, mapped to SkillSentinel's semantic versioning. The files passed PE header and embedded ZIP integrity checks. They have not been independently security-certified or fully retested on Windows. All five [GitHub releases](https://github.com/Backgroundshell/SkillSentinel/releases) have been published; each asset digest was verified against this manifest. v0.4.1 is marked as Latest for sidebar visibility; the older four retain prerelease status.
 
 | Tag | Original filename | Bytes | SHA-256 |

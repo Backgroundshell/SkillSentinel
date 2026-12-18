@@ -1,5 +1,7 @@
 # Changelog
 
+**English** | [Українська](CHANGELOG.uk.md)
+
 ## Repository initialization
 All five historical executables archived and published as releases (originally prereleases). Original asset hashes verified; historical source recovery and full Windows test coverage remain pending.
 
