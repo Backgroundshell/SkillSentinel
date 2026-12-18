@@ -118,11 +118,11 @@ def scan(target, emit):
         raise RuntimeError("Choose a local skill ZIP or SKILL.md file.")
     return inspect(path)
 
-REPORTS_DIR = "bulk-reports-test-0.5.0"
+REPORTS_DIR = "bulk-reports-0.5.0"
 APP_VERSION = "0.5.0"
 MAX_ZIP_BYTES = 100 * 1024 * 1024
 MAX_ZIP_ENTRIES = 10000
-SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", "bulk-reports", "bulk-reports-test-0.4.2", "bulk-reports-test-0.4.3", "bulk-reports-test-0.5.0", "quality-checks"}
+SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", "bulk-reports", "bulk-reports-test-0.4.2", "bulk-reports-test-0.4.3", "bulk-reports-test-0.5.0", "bulk-reports-0.5.0", "quality-checks"}
 
 def desktop_ai():
     if os.name == "nt":
@@ -522,7 +522,7 @@ def make_report_draft(status):
     return (
         "Subject: Request for security review of a skill\n\n"
         "Skill / repository: [fill in after verifying the maintainer]\n"
-        f"Scanner: SkillSentinel {APP_VERSION} TEST / SkillSpector {VERSION}\n"
+        f"Scanner: SkillSentinel {APP_VERSION} / SkillSpector {VERSION}\n"
         f"Reported outcome: {status}\n\n"
         "Observation: [describe the concern in your own words]\n"
         "Review requested: Please independently assess the concern.\n\n"
@@ -868,7 +868,7 @@ def main():
             if normalized != bundled_path and not normalized.startswith(bundled_path + os.sep):
                 cleaned.append(value)
         os.environ["PATH"] = os.pathsep.join(cleaned)
-    window.title("SkillSentinel | v0.5.0 TEST")
+    window.title("SkillSentinel | v0.5.0")
     window.geometry("1080x780")
     window.minsize(1040, 620)
     window.configure(bg="#edf2f5")
@@ -879,7 +879,7 @@ def main():
         pass
     outer = ttk.Frame(window, padding=18)
     outer.pack(fill="both", expand=True)
-    ttk.Label(outer, text="SkillSentinel — Test build", font=("Segoe UI", 18, "bold")).pack(anchor="w")
+    ttk.Label(outer, text="SkillSentinel — v0.5.0", font=("Segoe UI", 18, "bold")).pack(anchor="w")
     ttk.Label(outer, text="Local skill security review | Powered by NVIDIA SkillSpector " + VERSION,
               font=("Segoe UI", 10)).pack(anchor="w", pady=(2, 14))
     buttons = ttk.Frame(outer)
@@ -1113,9 +1113,9 @@ def main():
 3. Choose parallel workers. Start with one or a few if resources are limited.
 4. Keep duplicate skipping enabled for repeated identical folders, or disable it for a fresh scan of every discovered target.
 5. Open reports and review summary.csv, coverage.csv, discovery.txt and individual findings. A low risk score does not establish safety; incomplete or unknown coverage needs review.
-6. Manage scans opens or deletes finished test archives. View Log opens the current operation log.
+6. Manage scans opens or deletes finished scan archives. View Log opens the current operation log.
 7. Prepare report draft lets you select a local scan outcome and copy a short draft for manual maintainer review. No raw code or logs are sent. Check the recipient and use private reporting for sensitive issues.
-8. Check for updates opens the official release page. Test candidates are not stable releases.
+8. Check for updates opens the official release page. Review the release notes before installing.
 9. Check skill quality uses a separately installed trusted NVIDIA SkillEvaluator on your own skill folder. Review its separate quality report under quality-checks. Quality is not proof of security.
 
 УКРАЇНСЬКА
@@ -1124,9 +1124,9 @@ def main():
 3. Виберіть кількість паралельних процесів. За обмежених ресурсів почніть з одного або кількох процесів.
 4. Залиште пропуск ідентичних дублікатів увімкненим або вимкніть його для повторної перевірки всіх знайдених об'єктів.
 5. Відкрийте звіти та перегляньте summary.csv, coverage.csv, discovery.txt й окремі знахідки. Низький ризик не доводить безпечність; неповне або невідоме охоплення потребує перевірки.
-6. Manage scans відкриває або видаляє завершені тестові архіви. View Log відкриває журнал поточної операції.
+6. Manage scans відкриває або видаляє завершені архіви перевірок. View Log відкриває журнал поточної операції.
 7. Prepare report draft дозволяє вибрати локальний результат, скопіювати чернетку і вручну повідомити розробника. Код і журнали не надсилаються. Чутливі проблеми повідомляйте приватно.
-8. Check for updates відкриває офіційну сторінку релізів. Тестові кандидати не є стабільними релізами.
+8. Check for updates відкриває офіційну сторінку релізів. Перед встановленням перегляньте примітки до релізу.
 9. Check skill quality використовує окремо встановлений довірений NVIDIA SkillEvaluator для власної навички. Звіт зберігається в quality-checks. Якість не є доказом безпеки.
 """)
         body.configure(state="disabled")
@@ -1198,7 +1198,7 @@ def main():
 
     def updates_click():
         import webbrowser
-        if messagebox.askyesno("Check for updates", f"Installed: SkillSentinel {APP_VERSION} TEST. Open the official GitHub releases page? Downloads and installation remain manual."):
+        if messagebox.askyesno("Check for updates", f"Installed: SkillSentinel {APP_VERSION}. Open the official GitHub releases page? Downloads and installation remain manual."):
             if not webbrowser.open("https://github.com/Backgroundshell/SkillSentinel/releases"):
                 messagebox.showinfo("Updates", "Visit https://github.com/Backgroundshell/SkillSentinel/releases")
 

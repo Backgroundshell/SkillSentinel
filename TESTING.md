@@ -2,14 +2,14 @@
 
 **English** | [Українська](TESTING.uk.md)
 
-**Test candidate 1 — not a published GitHub Release.** The current public release remains v0.4.1. Windows GUI and end-to-end testing are pending. This branch is intended for code review and acceptance testing before promotion.
+**Release preparation — see GitHub Releases for publication status.** Windows GUI and end-to-end testing are pending. This branch is intended for code review and acceptance testing before promotion.
 
 ## Source layout
 
 | Path | Responsibility |
 | --- | --- |
 | [src/launcher.py](src/launcher.py) | Python/Tkinter GUI, engine installation, discovery, scheduling, reporting and archive management |
-| [scripts/build_test.py](scripts/build_test.py) | Repackage the historical launcher with the reviewed Python source |
+| [scripts/build_release.py](scripts/build_release.py) | Repackage the historical launcher with the reviewed Python source |
 | [tests/test_launcher.py](tests/test_launcher.py) | Focused tests for report archiving, management scope and coverage |
 | [test-builds/](test-builds/) | Experimental executable, not a stable release |
 | [archive/](archive/) | Original historical executables, unchanged |
@@ -70,7 +70,7 @@ These states describe reported inspection coverage, not whether a skill is safe.
 
 ### Local reports and archive lifecycle
 
-Test storage: `%LOCALAPPDATA%\AIWorkflow\SkillSpector\bulk-reports-test-0.5.0`.
+Test storage: `%LOCALAPPDATA%\AIWorkflow\SkillSpector\bulk-reports-0.5.0`.
 
 | Output | Contents |
 | --- | --- |
@@ -97,7 +97,7 @@ The legacy named-build helper and embedded skill have been removed from the cand
 
 ## Windows acceptance testing
 
-Use [SkillSentinel-v0.5.0-test.exe](test-builds/SkillSentinel-v0.5.0-test.exe). SHA-256: `785e977969cec29ef77e992cb497c7727730fbb62e0551382c356d9f5fbe9c6e`.
+Use [SkillSentinel-v0.5.0.exe](release-builds/SkillSentinel-v0.5.0.exe). SHA-256: `1359236e7a150952faf0ea56a8e5aec05649755bdd7bff7a0bc5ac0d80098efc`.
 
 Use controlled benign fixtures rather than executing untrusted skills. Record the Windows version, Python and engine versions, worker count, artifact hash, observations and pass/fail for each check.
 
@@ -129,7 +129,7 @@ $env:PYTHONPATH = "src"
 python -m unittest discover -s tests -v
 ```
 
-Rebuild from a fresh checkout with `python scripts/build_test.py`. The script verifies the historical v0.4.1 base SHA-256, preserves the launcher prefix and distlib license, includes the GPLv3 license and new entry point, omits the legacy embedded skill, and verifies ZIP integrity and the embedded source. The build refuses to overwrite an existing output. Python syntax checks and the test suite run separately. Windows runtime verification and complete dependency licensing review remain pending.
+Rebuild from a fresh checkout with `python scripts/build_release.py`. The script verifies the historical v0.4.1 base SHA-256, preserves the launcher prefix and distlib license, includes the GPLv3 license and new entry point, omits the legacy embedded skill, and verifies ZIP integrity and the embedded source. The build refuses to overwrite an existing output. Python syntax checks and the test suite run separately. Windows runtime verification and complete dependency licensing review remain pending.
 
 ## Ongoing code review
 

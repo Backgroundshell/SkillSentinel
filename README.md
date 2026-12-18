@@ -2,7 +2,6 @@
 
 **English** | [Українська](README.uk.md)
 
-> **Test branch:** v0.5.0 candidate. See [TESTING.md](TESTING.md). This is not the latest published release.
 
 **Current version: [Latest release](https://github.com/Backgroundshell/SkillSentinel/releases/latest)**
 
@@ -156,12 +155,16 @@ Third-party components retain their original licenses. NVIDIA SkillSpector is li
 
 Historical executables and bundled components still require verification of their third-party notices and corresponding source before further distribution; the presence of this license alone does not establish full distribution compliance.
 
-## Using the v0.5.0 test candidate
+## Using v0.5.0
 
-Download the test executable from [TESTING.md](TESTING.md); v0.4.1 remains the published release. Select **How to use** for step-by-step English and Ukrainian instructions. **Prepare report draft** opens a completed scan ZIP and prepares a local, editable review request. It does not upload code, raw logs or paths; verify the maintainer and report sensitive findings privately. **Check for updates** opens the official release page after confirmation; installation remains manual. The [v0.4.2 test branch](https://github.com/Backgroundshell/SkillSentinel/tree/test/v0.4.2) is preserved.
+Get the current published executable from [GitHub Releases](https://github.com/Backgroundshell/SkillSentinel/releases/latest). See [RELEASE-NOTES-v0.5.0.md](RELEASE-NOTES-v0.5.0.md) for v0.5.0 verification and limitations. Select **How to use** for step-by-step English and Ukrainian instructions. **Prepare report draft** opens a completed scan ZIP and prepares a local, editable review request. It does not upload code, raw logs or paths; verify the maintainer and report sensitive findings privately. **Check for updates** opens the official release page after confirmation; installation remains manual. The [v0.4.2 test branch](https://github.com/Backgroundshell/SkillSentinel/tree/test/v0.4.2) is preserved.
 
 ## Optional skill quality evaluation (v0.5.0 test)
 
 [Official NVIDIA SkillEvaluator documentation](https://docs.nvidia.com/skills/skillevaluator/quickstart) describes the offline quality stage. Install the trusted NVIDIA CLI separately. In SkillSentinel, choose **Check skill quality**, select the installed `skillevaluator.exe` (outside the skill), then choose one skill folder you own or are authorized to review. After confirming, the quality-only result and diagnostics are saved locally in `quality-checks` under the test report root. Use **Open reports** to find them. A completed report does not mean the skill is secure, effective or approved. Security inspection remains separate. Live agents, external AI, bulk quality checks and automatic installation are not part of this candidate. Actual CLI and Windows runtime validation remain pending.
 
 [Previous v0.4.3 test branch](https://github.com/Backgroundshell/SkillSentinel/tree/test/v0.4.3).
+
+## v0.5.0 release preparation
+
+The release-branded executable and notes are in this branch. Publication status is represented by GitHub's Latest release link, not by this source branch. Windows runtime and actual SkillEvaluator integration verification remain pending. Test v0.5.1 extension compatibility stays separate.

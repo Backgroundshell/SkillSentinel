@@ -22,3 +22,6 @@ All five historical executables archived and published as releases (originally p
 - Optional NVIDIA SkillEvaluator offline quality-check integration for a single authorized skill folder and a separately installed trusted evaluator. Local reports are separate from security findings.
 - No live agent evaluations, model calls, automatic dependency installation or publication.
 - 16 focused Python tests passed on Linux; CLI/Windows runtime validation pending.
+
+## v0.5.0 release preparation
+- Release-branded build; 16 tests passed. Windows and actual evaluator runtime validation pending. See release notes.
