@@ -33,3 +33,8 @@ See [README.md](README.md) for the proposed integration and limitations.
 **Status: Under consideration only. No implementation or release commitment.**
 
 Investigate NVIDIA's skill evaluation tooling as a possible optional add-on or separate evaluation module alongside SkillSpector. First verify the tool's identity, functionality, requirements, license, privacy implications and whether its results provide useful complementary evidence. Evaluate its reliability on controlled, benign test fixtures before deciding whether integration is worthwhile. The evaluation must not replace existing security checks or be interpreted as proof of safety. No integration is approved until the project owner reviews the findings.
+
+## v0.4.3 — planned
+
+- Improve usability with clearer interface labels, explanations of scan modes and results, and a concise first-run guide in English and Ukrainian.
+- Investigate an optional **Report a skill** action from scan results. Prepare a local report draft with the relevant finding summary and sanitized diagnostic details. Let the user review and edit it, verify the intended repository and choose an appropriate GitHub reporting channel; sensitive security findings should be disclosed privately to maintainers. Do not automatically publish findings, upload raw source code or full logs, or include credentials, personal paths or secrets. Require the user's explicit approval before any sharing.
