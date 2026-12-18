@@ -77,8 +77,8 @@ function Check-Setup {
     foreach ($file in @($scannerPy,$evaluatorPy,$scannerW,$scannerExe,$evaluatorExe,(Join-Path $app 'launcher.py'))) {
         if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing setup component: $file" }
     }
-    Invoke-Checked -Exe $scannerPy -Arguments @('-I','-c','import sys, tkinter, importlib.metadata as m; sys.exit(0 if sys.prefix != sys.base_prefix and m.version("skillspector") == "2.14.0" else 1)')
-    Invoke-Checked -Exe $evaluatorPy -Arguments @('-I','-c','import sys, importlib.metadata as m; sys.exit(0 if sys.prefix != sys.base_prefix and m.version("skillevaluator") == "1.5.0" else 1)')
+    Invoke-Checked -Exe $scannerPy -Arguments @('-I','-c','import sys, tkinter, importlib.metadata as m; sys.exit(0 if sys.prefix != sys.base_prefix and m.version(sys.argv[1]) == sys.argv[2] else 1)','skillspector','2.14.0')
+    Invoke-Checked -Exe $evaluatorPy -Arguments @('-I','-c','import sys, importlib.metadata as m; sys.exit(0 if sys.prefix != sys.base_prefix and m.version(sys.argv[1]) == sys.argv[2] else 1)','skillevaluator','1.5.0')
     Invoke-Checked -Exe $scannerPy -Arguments @('-I','-m','pip','--isolated','--disable-pip-version-check','check')
     Invoke-Checked -Exe $evaluatorPy -Arguments @('-I','-m','pip','--isolated','--disable-pip-version-check','check')
     Invoke-Checked -Exe $scannerExe -Arguments @('--version')
