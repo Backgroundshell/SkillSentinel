@@ -24,3 +24,10 @@
 - Document user responsibility for selecting models and providers and independently reviewing their outputs.
 
 See [README.md](README.md) for the proposed integration and limitations.
+
+
+## NVIDIA Skill Evaluator integration — exploratory proposal (unconfirmed)
+
+**Status: Under consideration only. No implementation or release commitment.**
+
+Investigate NVIDIA's skill evaluation tooling as a possible optional add-on or separate evaluation module alongside SkillSpector. First verify the tool's identity, functionality, requirements, license, privacy implications and whether its results provide useful complementary evidence. Evaluate its reliability on controlled, benign test fixtures before deciding whether integration is worthwhile. The evaluation must not replace existing security checks or be interpreted as proof of safety. No integration is approved until the project owner reviews the findings.
