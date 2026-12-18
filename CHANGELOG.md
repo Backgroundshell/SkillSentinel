@@ -12,3 +12,8 @@ All five historical executables archived and published as releases (originally p
 - v0.4.0: parallel workers, progress and ETA.
 - v0.4.1: UI refinements, worker dropdown and log access.
 - v0.4.2: test candidate on the separate development branch; Windows validation pending. See ROADMAP.md.
+
+## v0.4.3 test candidate
+- Bilingual in-app onboarding, two-row controls, local editable report drafts with conservative statuses, and a manual release-page update option.
+- Legacy embedded skill and named-build helper removed from the new candidate; historical artifacts unchanged.
+- Ten focused tests passed on Linux; Windows runtime validation pending. Not a published release.

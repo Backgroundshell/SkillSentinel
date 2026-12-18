@@ -52,4 +52,38 @@ class CoverageTests(unittest.TestCase):
             with (root/'coverage.csv').open(encoding='utf-8-sig',newline='') as f: r=list(csv.DictReader(f));self.assertEqual(r[0]['severity'],'LOW');self.assertEqual(r[0]['reason_codes'],'runtime_limit')
             self.assertEqual(json.loads((root/'0001.json').read_text()),report)
 
+class ReportDraftTests(unittest.TestCase):
+    def make_archive(self, path, text):
+        with zipfile.ZipFile(path, 'w') as archive:
+            archive.writestr('summary.csv', text)
+            archive.writestr('0001.log', 'private credential and source')
+    def test_summary_draft_does_not_export_paths_or_logs(self):
+        with tempfile.TemporaryDirectory() as t:
+            path = Path(t) / 'scan.zip'
+            self.make_archive(path, 'number,target,exit_code,duplicate_of\n1,private-path,1,\n2,other,0,first\n')
+            rows = launcher.report_draft_rows(path)
+            self.assertEqual(len(rows), 2)
+            draft = launcher.make_report_draft(rows[0][2])
+            self.assertIn('Findings or incomplete inspection', draft)
+            self.assertNotIn('private-path', draft)
+            self.assertNotIn('private credential', draft)
+            self.assertIn('Duplicate', rows[1][2])
+    def test_unknown_status_cannot_be_injected(self):
+        with self.assertRaises(ValueError):
+            launcher.make_report_draft('some private content')
+    def test_missing_summary_rejected(self):
+        with tempfile.TemporaryDirectory() as t:
+            path = Path(t) / 'scan.zip'
+            with zipfile.ZipFile(path, 'w') as archive:
+                archive.writestr('other.csv', 'x')
+            with self.assertRaises(ValueError):
+                launcher.report_draft_rows(path)
+    def test_malformed_summary_rejected(self):
+        with tempfile.TemporaryDirectory() as t:
+            path = Path(t) / 'scan.zip'
+            self.make_archive(path, 'wrong,columns\n1,2\n')
+            with self.assertRaises(ValueError):
+                launcher.report_draft_rows(path)
+
 if __name__=='__main__': unittest.main()
+

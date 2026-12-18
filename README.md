@@ -2,11 +2,11 @@
 
 **English** | [Українська](README.uk.md)
 
-> **Test branch:** v0.4.2 candidate. See [TESTING.md](TESTING.md). This is not the latest published release.
+> **Test branch:** v0.4.3 candidate. See [TESTING.md](TESTING.md). This is not the latest published release.
 
 **Current version: [Latest release](https://github.com/Backgroundshell/SkillSentinel/releases/latest)**
 
-[Current Windows launcher](https://github.com/Backgroundshell/SkillSentinel/releases/latest) | [All versions and release history](https://github.com/Backgroundshell/SkillSentinel/releases) | [Development test branch](https://github.com/Backgroundshell/SkillSentinel/tree/test/v0.4.2)
+[Current Windows launcher](https://github.com/Backgroundshell/SkillSentinel/releases/latest) | [All versions and release history](https://github.com/Backgroundshell/SkillSentinel/releases) | [Development test branch](https://github.com/Backgroundshell/SkillSentinel/tree/test/v0.4.3)
 
 SkillSentinel is a Windows security-scanning frontend for AI agent skills, powered by NVIDIA SkillSpector. It provides bulk discovery, parallel static inspection, structured reports, and mechanisms for distinguishing findings from incomplete analysis. Its goal is to reduce missed threats and unnecessary false alarms, without treating any automated verdict as proof of safety.
 
@@ -18,7 +18,7 @@ SkillSentinel was created using AI under the project owner's direction.
 
 The five original Windows launchers (v0.1.0 through v0.4.1) are preserved in GitHub [releases](https://github.com/Backgroundshell/SkillSentinel/releases). Their executable SHA-256 digests match the original builds. The [latest release](https://github.com/Backgroundshell/SkillSentinel/releases/latest) link follows GitHub's latest non-prerelease designation automatically. Latest does not imply stable, fully tested, or security-certified.
 
-The v0.4.2 test build is maintained separately from the release channel. Historical launchers are unsigned; full Windows GUI validation remains pending. See [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md) for artifact hashes and historical build details.
+The v0.4.3 test build is maintained separately from the release channel. Historical launchers are unsigned; full Windows GUI validation remains pending. See [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md) for artifact hashes and historical build details.
 
 ## System requirements
 
@@ -101,7 +101,7 @@ SkillSentinel cannot guarantee detection of all malicious behavior, vulnerabilit
 
 ## Development and testing
 
-The [v0.4.2 test branch](https://github.com/Backgroundshell/SkillSentinel/tree/test/v0.4.2) is separate from the current release and contains the experimental launcher, source, build tooling and focused tests.
+The [v0.4.3 test branch](https://github.com/Backgroundshell/SkillSentinel/tree/test/v0.4.3) is separate from the current release and contains the experimental launcher, source, build tooling and focused tests.
 
 Changes under testing include:
 
@@ -146,7 +146,7 @@ Never commit credentials or personal scan reports. Review access permissions bef
 - [Release manifest and SHA-256 checksums](RELEASE-MANIFEST.md)
 - [Security policy](SECURITY.md)
 - [Roadmap](ROADMAP.md)
-- [Test branch documentation](https://github.com/Backgroundshell/SkillSentinel/blob/test/v0.4.2/TESTING.md)
+- [Test branch documentation](https://github.com/Backgroundshell/SkillSentinel/blob/test/v0.4.3/TESTING.md)
 
 ## License
 
@@ -155,3 +155,7 @@ SkillSentinel's own code is licensed under the GNU General Public License, versi
 Third-party components retain their original licenses. NVIDIA SkillSpector is licensed separately under [Apache License 2.0](https://github.com/NVIDIA/SkillSpector/blob/main/LICENSE). Preserve all applicable third-party copyright and license notices when redistributing components. The project license does not relicense third-party material.
 
 Historical executables and bundled components still require verification of their third-party notices and corresponding source before further distribution; the presence of this license alone does not establish full distribution compliance.
+
+## Using the v0.4.3 test candidate
+
+Download the test executable from [TESTING.md](TESTING.md); v0.4.1 remains the published release. Select **How to use** for step-by-step English and Ukrainian instructions. **Prepare report draft** opens a completed scan ZIP and prepares a local, editable review request. It does not upload code, raw logs or paths; verify the maintainer and report sensitive findings privately. **Check for updates** opens the official release page after confirmation; installation remains manual. The [v0.4.2 test branch](https://github.com/Backgroundshell/SkillSentinel/tree/test/v0.4.2) is preserved.

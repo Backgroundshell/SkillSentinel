@@ -9,3 +9,5 @@ scan-reports/
 *.log
 build/
 dist/
+bulk-reports-test-0.4.2/
+bulk-reports-test-0.4.3/

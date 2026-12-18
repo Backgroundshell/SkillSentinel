@@ -12,18 +12,10 @@ import time
 from pathlib import Path
 
 VERSION = "2.14.0"
-ARCHIVE = "AI_Agent_Skills.zip"
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 def app_file():
     return Path(sys.argv[0]).resolve()
-
-def bundled_skill():
-    if getattr(sys, "frozen", False):
-        return (Path(sys._MEIPASS) / ARCHIVE).read_bytes()
-    # The standard distlib Windows launcher has an appended Python ZIP.
-    with zipfile.ZipFile(app_file()) as z:
-        return z.read(ARCHIVE)
 
 def install_paths():
     local = os.environ.get("LOCALAPPDATA")
@@ -120,19 +112,17 @@ def scan(target, emit):
         emit("Do not automatically install the skill. Review findings, incomplete coverage or errors.\n")
         return "Review required (exit " + str(result) + ")"
     if target is None:
-        with tempfile.TemporaryDirectory(prefix="ai-workflow-scan-") as directory:
-            p = Path(directory) / ARCHIVE
-            p.write_bytes(bundled_skill())
-            return inspect(p)
+        raise ValueError("Select a local skill file.")
     path = Path(target)
     if not path.is_file() or not (path.suffix.lower() == ".zip" or path.name.lower() == "skill.md"):
         raise RuntimeError("Choose a local skill ZIP or SKILL.md file.")
     return inspect(path)
 
-REPORTS_DIR = "bulk-reports-test-0.4.2"
+REPORTS_DIR = "bulk-reports-test-0.4.3"
+APP_VERSION = "0.4.3"
 MAX_ZIP_BYTES = 100 * 1024 * 1024
 MAX_ZIP_ENTRIES = 10000
-SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", "bulk-reports", "bulk-reports-test-0.4.2"}
+SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", "bulk-reports", "bulk-reports-test-0.4.2", "bulk-reports-test-0.4.3"}
 
 def desktop_ai():
     if os.name == "nt":
@@ -428,6 +418,67 @@ def managed_reports(root):
         return []
     pattern = re.compile(r"[0-9]{8}-[0-9]{6}-[0-9]{6}\.zip")
     return sorted((p for p in root.iterdir() if pattern.fullmatch(p.name) and not is_link(p) and p.is_file()), reverse=True)
+
+
+def report_draft_rows(archive):
+    """Read only the batch summary; never extract the ZIP or read source/log contents."""
+    import csv
+    import io
+    maximum = 4 * 1024 * 1024
+    with zipfile.ZipFile(archive) as z:
+        matches = [i for i in z.infolist() if i.filename == "summary.csv"]
+        if len(matches) != 1 or matches[0].is_dir() or matches[0].file_size > maximum:
+            raise ValueError("Missing, ambiguous or oversized summary.csv")
+        with z.open(matches[0]) as stream:
+            data = stream.read(maximum + 1)
+        if len(data) > maximum:
+            raise ValueError("Summary exceeds the supported size")
+    reader = csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline=""))
+    if not {"number", "target", "exit_code", "duplicate_of"}.issubset(reader.fieldnames or []):
+        raise ValueError("Summary format is unsupported")
+    rows = []
+    for row in reader:
+        if len(rows) >= 5000:
+            raise ValueError("Too many results for this draft viewer")
+        number = row.get("number", "") or ""
+        if not number.isascii() or not number.isdecimal() or len(number) > 8:
+            continue
+        target = row.get("target", "") or ""
+        # Target path is visible locally only; never included in the exported draft.
+        code = row.get("exit_code", "")
+        if row.get("duplicate_of"):
+            status = "Duplicate; no independent inspection"
+        elif code == "1":
+            status = "Findings or incomplete inspection; manual review required"
+        elif code == "0":
+            status = "No strict finding reported; not a safety verdict"
+        else:
+            status = "Scan outcome unresolved; manual review required"
+        rows.append((number, target, status))
+    return rows
+
+
+def make_report_draft(status):
+    """Return a fixed, non-sensitive draft; no scanned code or raw diagnostics."""
+    allowed = {
+        "Duplicate; no independent inspection",
+        "Findings or incomplete inspection; manual review required",
+        "No strict finding reported; not a safety verdict",
+        "Scan outcome unresolved; manual review required",
+    }
+    if status not in allowed:
+        raise ValueError("Unsupported scan status")
+    return (
+        "Subject: Request for security review of a skill\n\n"
+        "Skill / repository: [fill in after verifying the maintainer]\n"
+        f"Scanner: SkillSentinel {APP_VERSION} TEST / SkillSpector {VERSION}\n"
+        f"Reported outcome: {status}\n\n"
+        "Observation: [describe the concern in your own words]\n"
+        "Review requested: Please independently assess the concern.\n\n"
+        "This automated scan is not proof of malicious behavior or safety. "
+        "No raw source, log data, local paths or credentials are attached. "
+        "Share sensitive evidence only through an authorized private channel.\n"
+    )
 
 
 def capture_json(args, result_file, log_file):
@@ -750,94 +801,7 @@ def scan_collection(root, emit, progress=lambda *_: None, deduplicate=True, work
 
 
 
-PYINSTALLER_VERSION = "6.22.3"
-WINDOWS_VERSION_INFO = """VSVersionInfo(
-  ffi=FixedFileInfo(filevers=(0,4,2,0), prodvers=(0,4,2,0), mask=0x3f,
-                    flags=0x0, OS=0x40004, fileType=0x1, subtype=0x0, date=(0,0)),
-  kids=[StringFileInfo([StringTable('040904b0', [
-    StringStruct('FileDescription', 'SkillSentinel'),
-    StringStruct('FileVersion', '0.4.2'),
-    StringStruct('InternalName', 'AI_Skill_Scanner'),
-    StringStruct('OriginalFilename', 'SkillSentinel.exe'),
-    StringStruct('ProductName', 'SkillSentinel'),
-    StringStruct('ProductVersion', '0.4.2')])]),
-    VarFileInfo([VarStruct('Translation', [1033,1200])])]
-)
-"""
-
-def build_named_exe(destination, emit):
-    """Build the GUI only; the scanner remains a separately installed tool."""
-    if sys.platform != "win32":
-        raise RuntimeError("The standalone Windows build must be made on Windows.")
-    if getattr(sys, "frozen", False):
-        raise RuntimeError("This application is already a named standalone build.")
-    destination = Path(destination)
-    if destination.exists():
-        raise RuntimeError("Choose a new output filename; existing files will not be overwritten.")
-    root, _, _, _ = install_paths()
-    root.mkdir(parents=True, exist_ok=True)
-    env = root / ("builder-" + PYINSTALLER_VERSION)
-    py = env / "Scripts" / "python.exe"
-    if not py.is_file():
-        base = choose_python()
-        if not base:
-            raise RuntimeError("Install Python 3.12 or 3.13 to build the standalone GUI.")
-        if run(base + ["-m", "venv", env], emit):
-            raise RuntimeError("Builder virtual environment could not be created.")
-    check = "import sys; sys.exit(0 if sys.prefix != sys.base_prefix and sys.version_info[:2] in ((3,12),(3,13)) else 1)"
-    if not probe([py, "-I", "-c", check]):
-        raise RuntimeError("The existing builder environment is not a supported isolated Python.")
-    emit("Installing the pinned PyInstaller package into the separate builder environment.\n")
-    if run([py, "-I", "-m", "pip", "--isolated", "--disable-pip-version-check", "--no-input",
-            "install", "--index-url", "https://pypi.org/simple", "pyinstaller==" + PYINSTALLER_VERSION], emit):
-        raise RuntimeError("PyInstaller installation failed.")
-    emit("Building the named standalone Windows GUI with version metadata. No downloaded skills are compiled.\n")
-    with tempfile.TemporaryDirectory(prefix="ai-skill-builder-") as directory:
-        tmp = Path(directory)
-        launcher = tmp / "launcher.py"
-        archive = tmp / ARCHIVE
-        version = tmp / "version.txt"
-        with zipfile.ZipFile(app_file()) as z:
-            launcher.write_bytes(z.read("__main__.py"))
-            archive.write_bytes(z.read(ARCHIVE))
-        version.write_text(WINDOWS_VERSION_INFO, encoding="utf-8")
-        dist = tmp / "dist"
-        args = [py, "-I", "-m", "PyInstaller", "--onefile", "--windowed",
-                "--clean", "--noconfirm", "--noupx", "--name", "SkillSentinel",
-                "--version-file", version, "--add-data", str(archive) + os.pathsep + ".",
-                "--workpath", tmp / "work", "--distpath", dist, "--specpath", tmp, launcher]
-        if run(args, emit):
-            raise RuntimeError("PyInstaller build failed; see the log.")
-        built = dist / "SkillSentinel.exe"
-        with built.open("rb") as f:
-            if f.read(2) != b"MZ":
-                raise RuntimeError("Build did not produce a Windows executable.")
-        # Exclusive destination initialization ensures no accidental overwrite.
-        with destination.open("xb") as target, built.open("rb") as source:
-            shutil.copyfileobj(source, target)
-    emit(f"\nStandalone GUI saved: {destination}\n")
-    emit("This is an unsigned application. The GUI has its own Windows process name; "
-         "external scanner processes keep their real identities. SkillSpector is installed separately.\n")
-    return "Named EXE built - ready for Windows testing"
-
-
-
-def self_test():
-    from io import BytesIO
-    data = bundled_skill()
-    with zipfile.ZipFile(BytesIO(data)) as z:
-        assert z.testzip() is None
-        assert [x for x in z.namelist() if x.endswith("/SKILL.md")] == ["ai-workflow/SKILL.md"]
-    print("Embedded archive validated; one skill definition; no installation or scan executed.")
-
 def main():
-    if "--build-named" in sys.argv:
-        index = sys.argv.index("--build-named")
-        build_named_exe(sys.argv[index + 1], print)
-        return
-    if "--self-test" in sys.argv:
-        self_test()
-        return
     import tkinter as tk
     from tkinter import ttk, filedialog, messagebox, scrolledtext
     window = tk.Tk()
@@ -853,7 +817,7 @@ def main():
             if normalized != bundled_path and not normalized.startswith(bundled_path + os.sep):
                 cleaned.append(value)
         os.environ["PATH"] = os.pathsep.join(cleaned)
-    window.title("SkillSentinel | v0.4.2 TEST")
+    window.title("SkillSentinel | v0.4.3 TEST")
     window.geometry("1080x780")
     window.minsize(1040, 620)
     window.configure(bg="#edf2f5")
@@ -916,10 +880,10 @@ def main():
     active_table.configure(yscrollcommand=active_scroll.set)
     active_scroll.pack(side="right", fill="y")
     active_table.pack(side="left", fill="x", expand=True)
-    log = scrolledtext.ScrolledText(outer, wrap="word", height=17, state="disabled",
+    log = scrolledtext.ScrolledText(outer, wrap="word", height=14, state="disabled",
                                   font=("Consolas", 10), bg="#ffffff", fg="#152638")
     log.pack(fill="both", expand=True)
-    ttk.Label(outer, text="No Git, admin access, cloud LLM analysis or automatic skill activation.",
+    ttk.Label(outer, text="Static review only. No automatic uploads, skill activation or updates.",
               font=("Segoe UI", 9)).pack(anchor="w", pady=(8, 0))
     events = queue.Queue()
     busy = False
@@ -1000,9 +964,6 @@ def main():
     def install_click():
         if messagebox.askyesno("Install scanner", "Download and install NVIDIA SkillSpector " + VERSION + " from PyPI into your local user environment?"):
             start(install, "Installing SkillSpector...")
-
-    def scan_click():
-        start(lambda emit: scan(None, emit), "Scanning the embedded AI Workflow skill...")
 
     def choose_click():
         path = filedialog.askopenfilename(title="Select a local skill archive or SKILL.md",
@@ -1088,33 +1049,104 @@ def main():
         ttk.Button(actions, text="Close", command=dialog.destroy).pack(side="right", padx=4)
         refresh()
 
-    def build_click():
-        if getattr(sys, "frozen", False):
-            messagebox.showinfo("Named application", "This is already the standalone Windows build.")
+    def help_click():
+        dialog = tk.Toplevel(window)
+        dialog.title("How to use SkillSentinel / Як користуватися")
+        dialog.geometry("760x560")
+        dialog.transient(window)
+        body = scrolledtext.ScrolledText(dialog, wrap="word", padx=12, pady=12)
+        body.pack(fill="both", expand=True)
+        body.insert("1.0", """ENGLISH
+1. Install SkillSpector (internet needed only for installation).
+2. Scan one skill file (ZIP/SKILL.md) or scan a folder of skills.
+3. Choose parallel workers. Start with one or a few if resources are limited.
+4. Keep duplicate skipping enabled for repeated identical folders, or disable it for a fresh scan of every discovered target.
+5. Open reports and review summary.csv, coverage.csv, discovery.txt and individual findings. A low risk score does not establish safety; incomplete or unknown coverage needs review.
+6. Manage scans opens or deletes finished test archives. View Log opens the current operation log.
+7. Prepare report draft lets you select a local scan outcome and copy a short draft for manual maintainer review. No raw code or logs are sent. Check the recipient and use private reporting for sensitive issues.
+8. Check for updates opens the official release page. Test candidates are not stable releases.
+
+УКРАЇНСЬКА
+1. Встановіть SkillSpector (для встановлення потрібен Інтернет).
+2. Проскануйте один файл навички (ZIP/SKILL.md) або папку з навичками.
+3. Виберіть кількість паралельних процесів. За обмежених ресурсів почніть з одного або кількох процесів.
+4. Залиште пропуск ідентичних дублікатів увімкненим або вимкніть його для повторної перевірки всіх знайдених об'єктів.
+5. Відкрийте звіти та перегляньте summary.csv, coverage.csv, discovery.txt й окремі знахідки. Низький ризик не доводить безпечність; неповне або невідоме охоплення потребує перевірки.
+6. Manage scans відкриває або видаляє завершені тестові архіви. View Log відкриває журнал поточної операції.
+7. Prepare report draft дозволяє вибрати локальний результат, скопіювати чернетку і вручну повідомити розробника. Код і журнали не надсилаються. Чутливі проблеми повідомляйте приватно.
+8. Check for updates відкриває офіційну сторінку релізів. Тестові кандидати не є стабільними релізами.
+""")
+        body.configure(state="disabled")
+        ttk.Button(dialog, text="Close", command=dialog.destroy).pack(pady=8)
+
+    def draft_click():
+        if busy:
             return
-        if not messagebox.askyesno("Build named Windows application",
-                "Build a named, unsigned Windows GUI locally using pinned PyInstaller from PyPI? "
-                "The builder is installed separately; no skills or scanner settings are changed."):
+        path = filedialog.askopenfilename(title="Select a completed scan ZIP",
+            initialdir=str(report_root()), filetypes=[("Scan archive", "*.zip")])
+        if not path:
             return
-        default = desktop_ai()
-        destination = filedialog.asksaveasfilename(title="Save named executable",
-            initialdir=str(default if default.is_dir() else Path.home()),
-            initialfile="SkillSentinel.exe", defaultextension=".exe",
-            filetypes=[("Windows executable", "*.exe")])
-        if destination:
-            start(lambda emit: build_named_exe(destination, emit), "Building named Windows executable...")
+        try:
+            rows = report_draft_rows(Path(path))
+        except (OSError, ValueError, UnicodeError, zipfile.BadZipFile, RuntimeError) as exc:
+            messagebox.showerror("Cannot read scan summary", str(exc))
+            return
+        if not rows:
+            messagebox.showinfo("Report draft", "No recorded scan results found.")
+            return
+        dialog = tk.Toplevel(window)
+        dialog.title("Prepare a report draft — local only")
+        dialog.geometry("820x590")
+        dialog.transient(window)
+        ttk.Label(dialog, text="Select a result. Paths below stay local; no code or raw logs are included.",
+                  wraplength=780).pack(anchor="w", padx=12, pady=8)
+        listing = tk.Listbox(dialog, height=8, exportselection=False)
+        listing.pack(fill="x", padx=12)
+        for number, target, outcome in rows:
+            listing.insert("end", f"{number} | {target} | {outcome}")
+        preview = scrolledtext.ScrolledText(dialog, wrap="word", height=12)
+        preview.pack(fill="both", expand=True, padx=12, pady=8)
+        def select_result(_event=None):
+            chosen = listing.curselection()
+            if chosen:
+                preview.delete("1.0", "end")
+                preview.insert("1.0", make_report_draft(rows[chosen[0]][2]))
+        listing.bind("<<ListboxSelect>>", select_result)
+        listing.selection_set(0)
+        select_result()
+        def copy_draft():
+            if messagebox.askyesno("Copy draft", "Have you reviewed the draft for secrets, personal details and sensitive findings? Copy it for manual private reporting?", parent=dialog):
+                dialog.clipboard_clear()
+                dialog.clipboard_append(preview.get("1.0", "end-1c"))
+                messagebox.showinfo("Draft copied", "Verify the maintainer and submit only via an appropriate channel.", parent=dialog)
+        ttk.Label(dialog, text="Edit the draft before copying. Use the affected project's private security reporting channel for sensitive findings. Nothing is sent automatically.",
+                  wraplength=780).pack(anchor="w", padx=12)
+        actions = ttk.Frame(dialog)
+        actions.pack(fill="x", padx=12, pady=8)
+        ttk.Button(actions, text="Copy reviewed draft", command=copy_draft).pack(side="left")
+        ttk.Button(actions, text="Close", command=dialog.destroy).pack(side="right")
+
+    def updates_click():
+        import webbrowser
+        if messagebox.askyesno("Check for updates", f"Installed: SkillSentinel {APP_VERSION} TEST. Open the official GitHub releases page? Downloads and installation remain manual."):
+            if not webbrowser.open("https://github.com/Backgroundshell/SkillSentinel/releases"):
+                messagebox.showinfo("Updates", "Visit https://github.com/Backgroundshell/SkillSentinel/releases")
 
     controls = [
         ttk.Button(buttons, text="Install SkillSpector", command=install_click),
-        ttk.Button(buttons, text="Scan AI Workflow", command=scan_click),
-        ttk.Button(buttons, text="Scan local skill...", command=choose_click),
+        ttk.Button(buttons, text="Scan one skill...", command=choose_click),
         ttk.Button(buttons, text="Scan folder...", command=choose_folder_click),
         ttk.Button(buttons, text="Open reports", command=reports_click),
         ttk.Button(buttons, text="Manage scans", command=manage_reports_click),
+        ttk.Button(buttons, text="Prepare report draft", command=draft_click),
     ]
     for b in controls:
         b.pack(side="left", padx=(0, 8))
-    ttk.Button(buttons, text="View Log", command=view_log).pack(side="left", padx=(0, 8))
+    tools_row = ttk.Frame(outer)
+    tools_row.pack(fill="x", before=settings, pady=(0, 8))
+    ttk.Button(tools_row, text="View Log", command=view_log).pack(side="left", padx=(0, 8))
+    ttk.Button(tools_row, text="How to use", command=help_click).pack(side="left", padx=(0, 8))
+    ttk.Button(tools_row, text="Check for updates", command=updates_click).pack(side="left", padx=(0, 8))
     controls.extend([dedup_check, worker_spin])
 
     def drain():
@@ -1175,3 +1207,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

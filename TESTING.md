@@ -1,4 +1,4 @@
-# SkillSentinel v0.4.2 — developer and test documentation
+# SkillSentinel v0.4.3 — developer and test documentation
 
 **English** | [Українська](TESTING.uk.md)
 
@@ -35,7 +35,7 @@ GUI (main)
 - `install_paths` resolves the per-user installation beneath `%LOCALAPPDATA%\AIWorkflow\SkillSpector`.
 - `choose_python` locates Python 3.12 or 3.13; `install` creates or validates an isolated environment, then installs the pinned SkillSpector 2.14.0 package. Internet access is needed for installation.
 - `installed_ok` checks the installed package version before scanning; `run` launches explicitly selected programs using argument lists instead of a shell, with standard input disabled.
-- `scan` handles a single ZIP or SKILL.md, including the legacy bundled skill option. It uses static inspection and strict engine result gates. It does not activate the skill.
+- `scan` handles a single ZIP or SKILL.md. It uses static inspection and strict engine result gates. It does not activate the skill.
 - The GUI asks for confirmation before installing the engine. A version pin is not a complete dependency supply-chain verification.
 
 ### Discovery and precheck
@@ -70,7 +70,7 @@ These states describe reported inspection coverage, not whether a skill is safe.
 
 ### Local reports and archive lifecycle
 
-Test storage: `%LOCALAPPDATA%\AIWorkflow\SkillSpector\bulk-reports-test-0.4.2`.
+Test storage: `%LOCALAPPDATA%\AIWorkflow\SkillSpector\bulk-reports-test-0.4.3`.
 
 | Output | Contents |
 | --- | --- |
@@ -93,11 +93,11 @@ A batch that stops normally can also produce a ZIP containing partial results; a
 
 `main` constructs the Tkinter interface and uses a background thread for long operations. Worker callbacks write events to a queue; `drain` handles those events on the GUI thread. `tick` updates elapsed-time displays. `append` persists operation logs while bounding the visible log length. The interface disables operation controls while busy and prevents normal closure during an active operation.
 
-The source retains a legacy command-line named-build helper (`build_named_exe` and `--build-named`), but no build button is exposed in the test GUI. The distributed test artifact is not a validated standalone PyInstaller build.
+The legacy named-build helper and embedded skill have been removed from the candidate. The artifact is not a standalone PyInstaller build.
 
 ## Windows acceptance testing
 
-Use [SkillSentinel-v0.4.2-test.exe](test-builds/SkillSentinel-v0.4.2-test.exe). SHA-256: `1a979c13209c98f151136604a0bcb681d6b36e1883ad5af5145967286d7a5396`.
+Use [SkillSentinel-v0.4.3-test.exe](test-builds/SkillSentinel-v0.4.3-test.exe). SHA-256: `ef4f01e6a02680db9249f01775971af8210cf122e94099e58a64faee0c191fac`.
 
 Use controlled benign fixtures rather than executing untrusted skills. Record the Windows version, Python and engine versions, worker count, artifact hash, observations and pass/fail for each check.
 
@@ -114,7 +114,7 @@ Use controlled benign fixtures rather than executing untrusted skills. Record th
 
 ## Automated tests and build
 
-Six focused unit tests previously passed. They check archive integrity, non-overwriting publication, missing-summary rejection, linked-file rejection, management scope and separation of coverage from risk. They do not prove all scanner paths, concurrent scheduling, Windows-specific filesystem behavior or the GUI work.
+Ten focused unit tests passed under Python 3.12 on Linux, including four report-draft tests. They check archive integrity, non-overwriting publication, missing-summary rejection, linked-file rejection, management scope and separation of coverage from risk. They do not prove all scanner paths, concurrent scheduling, Windows-specific filesystem behavior or the GUI work.
 
 From the branch root, run developer tests:
 
@@ -129,7 +129,7 @@ $env:PYTHONPATH = "src"
 python -m unittest discover -s tests -v
 ```
 
-Rebuild from a fresh checkout with `python scripts/build_test.py`. The script verifies the historical v0.4.1 base SHA-256, preserves the launcher prefix and existing embedded ZIP entries, replaces its Python entry point with src/launcher.py, writes a new artifact under build/, checks ZIP integrity and compiles the embedded source for syntax validation. It does not execute the historical launcher or embedded skill. Existing output is not overwritten. Verify the resulting hash and review all embedded third-party or bundled material and its redistribution rights before public distribution.
+Rebuild from a fresh checkout with `python scripts/build_test.py`. The script verifies the historical v0.4.1 base SHA-256, preserves the launcher prefix and distlib license, includes the GPLv3 license and new entry point, omits the legacy embedded skill, and verifies ZIP integrity and the embedded source. The build refuses to overwrite an existing output. Python syntax checks and the test suite run separately. Windows runtime verification and complete dependency licensing review remain pending.
 
 ## Ongoing code review
 
@@ -147,3 +147,15 @@ Before approving subsequent changes, review:
 Resource-limited scan retries, contextual AI, independent analyzers, expanded configuration auditing, false-positive/negative benchmarking and a validated standalone Windows distribution remain future work. Local and external AI integration is an unconfirmed proposal, not part of this test build.
 
 Do not promote this candidate to Latest until reviewed and approved by the owner.
+
+## v0.4.3 usability, reporting and updates
+
+- **How to use**: read the bilingual first-use guide.
+- **Prepare report draft**: select a completed batch report ZIP, select a scan result, review the conservative status and edit the draft. Only the bounded CSV summary is read; the ZIP is not extracted. Source, logs, local paths and credentials are not automatically copied. The user manually verifies the maintainer and sends the report privately if appropriate. No automatic GitHub issue submission or accusation is made.
+- **Check for updates**: confirms before opening the official GitHub releases page; compare the installed version and install manually. No automatic download, installation or execution.
+
+Additional Windows acceptance checks:
+- [ ] Help dialog displays both languages correctly.
+- [ ] Valid summary opens, invalid summary is rejected; report draft omits source, paths and logs.
+- [ ] Update button opens only the official release page, and cancellation does not open it.
+- [ ] Controls fit at typical Windows display scaling.
