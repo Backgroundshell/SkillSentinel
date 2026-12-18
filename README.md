@@ -143,3 +143,11 @@ Never commit credentials or personal scan reports. Review access permissions bef
 - [Security policy](SECURITY.md)
 - [Roadmap](ROADMAP.md)
 - [Test branch documentation](https://github.com/Backgroundshell/SkillSentinel/blob/test/v0.4.2/TESTING.md)
+
+## License
+
+SkillSentinel's own code is licensed under the GNU General Public License, version 3 (GPL-3.0-only). See [LICENSE](LICENSE).
+
+Third-party components retain their original licenses. NVIDIA SkillSpector is licensed separately under [Apache License 2.0](https://github.com/NVIDIA/SkillSpector/blob/main/LICENSE). Preserve all applicable third-party copyright and license notices when redistributing components. The project license does not relicense third-party material.
+
+Historical executables and bundled components still require verification of their third-party notices and corresponding source before further distribution; the presence of this license alone does not establish full distribution compliance.
