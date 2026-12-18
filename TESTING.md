@@ -1,4 +1,4 @@
-# SkillSentinel v0.4.3 — developer and test documentation
+# SkillSentinel v0.5.0 — developer and test documentation
 
 **English** | [Українська](TESTING.uk.md)
 
@@ -70,7 +70,7 @@ These states describe reported inspection coverage, not whether a skill is safe.
 
 ### Local reports and archive lifecycle
 
-Test storage: `%LOCALAPPDATA%\AIWorkflow\SkillSpector\bulk-reports-test-0.4.3`.
+Test storage: `%LOCALAPPDATA%\AIWorkflow\SkillSpector\bulk-reports-test-0.5.0`.
 
 | Output | Contents |
 | --- | --- |
@@ -97,7 +97,7 @@ The legacy named-build helper and embedded skill have been removed from the cand
 
 ## Windows acceptance testing
 
-Use [SkillSentinel-v0.4.3-test.exe](test-builds/SkillSentinel-v0.4.3-test.exe). SHA-256: `ef4f01e6a02680db9249f01775971af8210cf122e94099e58a64faee0c191fac`.
+Use [SkillSentinel-v0.5.0-test.exe](test-builds/SkillSentinel-v0.5.0-test.exe). SHA-256: `785e977969cec29ef77e992cb497c7727730fbb62e0551382c356d9f5fbe9c6e`.
 
 Use controlled benign fixtures rather than executing untrusted skills. Record the Windows version, Python and engine versions, worker count, artifact hash, observations and pass/fail for each check.
 
@@ -114,7 +114,7 @@ Use controlled benign fixtures rather than executing untrusted skills. Record th
 
 ## Automated tests and build
 
-Ten focused unit tests passed under Python 3.12 on Linux, including four report-draft tests. They check archive integrity, non-overwriting publication, missing-summary rejection, linked-file rejection, management scope and separation of coverage from risk. They do not prove all scanner paths, concurrent scheduling, Windows-specific filesystem behavior or the GUI work.
+Sixteen focused unit tests passed under Python 3.12 on Linux, including four report-draft tests and six quality workflow tests using mocked subprocesses. They check archive integrity, non-overwriting publication, missing-summary rejection, linked-file rejection, management scope and separation of coverage from risk. They do not prove all scanner paths, concurrent scheduling, Windows-specific filesystem behavior or the GUI work.
 
 From the branch root, run developer tests:
 
@@ -148,7 +148,7 @@ Resource-limited scan retries, contextual AI, independent analyzers, expanded co
 
 Do not promote this candidate to Latest until reviewed and approved by the owner.
 
-## v0.4.3 usability, reporting and updates
+## v0.5.0 usability, reporting and updates
 
 - **How to use**: read the bilingual first-use guide.
 - **Prepare report draft**: select a completed batch report ZIP, select a scan result, review the conservative status and edit the draft. Only the bounded CSV summary is read; the ZIP is not extracted. Source, logs, local paths and credentials are not automatically copied. The user manually verifies the maintainer and sends the report privately if appropriate. No automatic GitHub issue submission or accusation is made.
@@ -159,3 +159,16 @@ Additional Windows acceptance checks:
 - [ ] Valid summary opens, invalid summary is rejected; report draft omits source, paths and logs.
 - [ ] Update button opens only the official release page, and cancellation does not open it.
 - [ ] Controls fit at typical Windows display scaling.
+
+## NVIDIA SkillEvaluator quality workflow
+
+The optional **Check skill quality** action is based on NVIDIA's [offline quickstart](https://docs.nvidia.com/skills/skillevaluator/quickstart). The owner selects the trusted installed CLI and one authorized folder with `SKILL.md`; no installer or live-agent evaluation is launched. The planner checks path separation, rejects linked paths and entries, and bounds the tree to 10,000 entries / 100 MiB. The worker starts only the quality stage without a shell, from a separate report directory, with a 120-second timeout. The program stores output locally under `quality-checks` in the test report root; this is separate from the bulk security ZIP archive management. Nonzero exit, timeout or missing result are not verified; a produced report is not a quality pass or a security verdict. No automatic external sharing, report parsing into a security score, or HTML opening is performed. The trusted external tool is separately installed and not bundled; this wrapper is not a network sandbox.
+
+### Additional acceptance tests (pending)
+- [ ] Install the official NVIDIA CLI independently and verify compatible version and licensing.
+- [ ] Launch the Windows test executable, select the CLI and a harmless owned example skill; confirm report and local diagnostics are produced.
+- [ ] Cancel both dialogs; confirm no execution occurs.
+- [ ] Test malformed paths, missing CLI, failure and timeout; verify no security verdict changes.
+- [ ] Check the actual evaluator performs the offline quality-only stage; no agent activation or external model calls.
+
+The six added Python tests use a mock executable and a mocked subprocess. They verify path guards and wrapper behavior, not NVIDIA's CLI or actual evaluation accuracy. Full Windows testing is pending.

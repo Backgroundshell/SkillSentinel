@@ -17,3 +17,8 @@ All five historical executables archived and published as releases (originally p
 - Bilingual in-app onboarding, two-row controls, local editable report drafts with conservative statuses, and a manual release-page update option.
 - Legacy embedded skill and named-build helper removed from the new candidate; historical artifacts unchanged.
 - Ten focused tests passed on Linux; Windows runtime validation pending. Not a published release.
+
+## v0.5.0 test candidate
+- Optional NVIDIA SkillEvaluator offline quality-check integration for a single authorized skill folder and a separately installed trusted evaluator. Local reports are separate from security findings.
+- No live agent evaluations, model calls, automatic dependency installation or publication.
+- 16 focused Python tests passed on Linux; CLI/Windows runtime validation pending.

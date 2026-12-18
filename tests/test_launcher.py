@@ -85,5 +85,58 @@ class ReportDraftTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 launcher.report_draft_rows(path)
 
+class QualityCheckTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.skill = self.root / "my-skill"
+        self.skill.mkdir()
+        (self.skill / "SKILL.md").write_text("---\nname: example\n---\n# Example")
+        self.exe = self.root / "skillevaluator.exe"
+        self.exe.write_bytes(b"mock; never executed")
+        self.reports = self.root / "reports"
+
+    def test_valid_plan(self):
+        exe, skill, reports = launcher.quality_check_plan(self.exe, self.skill, self.reports)
+        self.assertEqual(exe, self.exe.resolve())
+        self.assertEqual(skill, self.skill.resolve())
+        self.assertEqual(reports, self.reports.resolve())
+
+    def test_reject_executable_inside_skill(self):
+        exe = self.skill / "skillevaluator.exe"
+        exe.write_bytes(b"never run")
+        with self.assertRaises(ValueError):
+            launcher.quality_check_plan(exe, self.skill, self.reports)
+
+    def test_reject_overlapping_reports(self):
+        with self.assertRaises(ValueError):
+            launcher.quality_check_plan(self.exe, self.skill, self.skill / "reports")
+
+    def test_reject_link_in_skill(self):
+        (self.skill / "linked.md").symlink_to(self.exe)
+        with self.assertRaises(ValueError):
+            launcher.quality_check_plan(self.exe, self.skill, self.reports)
+
+    def test_invokes_only_quality_stage(self):
+        from unittest.mock import patch
+        import subprocess
+        def fake_run(args, **kw):
+            self.assertEqual(args[1], "quality-check")
+            self.assertFalse(kw["shell"])
+            self.assertEqual(kw["timeout"], 120)
+            self.assertNotEqual(kw["cwd"], self.skill)
+            (Path(args[-1]) / "skillevaluator-quality.json").write_text("{}")
+            return subprocess.CompletedProcess(args, 0)
+        with patch.object(launcher, "report_root", return_value=self.reports), patch.object(launcher.subprocess, "run", side_effect=fake_run):
+            self.assertIn("Quality report created", launcher.run_quality_check(self.exe, self.skill, lambda _: None))
+
+    def test_missing_report_is_not_verified(self):
+        from unittest.mock import patch
+        import subprocess
+        with patch.object(launcher, "report_root", return_value=self.reports), patch.object(launcher.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)):
+            self.assertIn("not verified", launcher.run_quality_check(self.exe, self.skill, lambda _: None))
+
+
 if __name__=='__main__': unittest.main()
 

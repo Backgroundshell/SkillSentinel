@@ -118,11 +118,11 @@ def scan(target, emit):
         raise RuntimeError("Choose a local skill ZIP or SKILL.md file.")
     return inspect(path)
 
-REPORTS_DIR = "bulk-reports-test-0.4.3"
-APP_VERSION = "0.4.3"
+REPORTS_DIR = "bulk-reports-test-0.5.0"
+APP_VERSION = "0.5.0"
 MAX_ZIP_BYTES = 100 * 1024 * 1024
 MAX_ZIP_ENTRIES = 10000
-SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", "bulk-reports", "bulk-reports-test-0.4.2", "bulk-reports-test-0.4.3"}
+SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", "bulk-reports", "bulk-reports-test-0.4.2", "bulk-reports-test-0.4.3", "bulk-reports-test-0.5.0", "quality-checks"}
 
 def desktop_ai():
     if os.name == "nt":
@@ -316,6 +316,57 @@ def build_precheck(items, progress):
 def report_root():
     root, _, _, _ = install_paths()
     return root / REPORTS_DIR
+
+def quality_check_plan(executable, skill, reports):
+    """Validate a manually selected installed evaluator and a single owned skill."""
+    executable, skill, reports = map(Path, (executable, skill, reports))
+    if executable.name.lower() != "skillevaluator.exe" or not executable.is_file():
+        raise ValueError("Select the installed, trusted skillevaluator.exe.")
+    if not skill.is_dir() or not (skill / "SKILL.md").is_file():
+        raise ValueError("Select one skill folder containing SKILL.md.")
+    for path in (executable, skill, reports):
+        if any(is_link(part) for part in (path, *path.parents) if part.exists()):
+            raise ValueError("Linked paths are not supported for quality checks.")
+    executable, skill, reports = (p.resolve() for p in (executable, skill, reports))
+    if executable.is_relative_to(skill) or reports.is_relative_to(skill) or skill.is_relative_to(reports):
+        raise ValueError("The installed evaluator and separate report location cannot overlap the skill.")
+    count = size = 0
+    for root, dirs, files in os.walk(skill, followlinks=False):
+        for name in dirs + files:
+            path = Path(root) / name
+            count += 1
+            if count > 10000 or is_link(path):
+                raise ValueError("Quality check requires a bounded skill tree without links.")
+            if path.is_file():
+                size += path.stat().st_size
+                if size > 100 * 1024 * 1024:
+                    raise ValueError("Skill exceeds the 100 MiB local quality-check limit.")
+            elif not path.is_dir():
+                raise ValueError("Unsupported special file in skill folder.")
+    return executable, skill, reports
+
+
+def run_quality_check(executable, skill, emit):
+    """Run only the offline quality stage using an explicitly selected trusted CLI."""
+    executable, skill, reports = quality_check_plan(executable, skill, report_root() / "quality-checks")
+    reports.mkdir(parents=True, exist_ok=True)
+    output = Path(tempfile.mkdtemp(prefix="quality-", dir=reports))
+    args = [str(executable), "quality-check", str(skill), "-r", "cli", "-r", "json", "-o", str(output)]
+    emit("Running offline quality check only. No live agent, skill activation, or model calls requested.\n")
+    emit("Local quality report: " + str(output) + "\n")
+    try:
+        # Keep the working directory outside the skill, and never invoke its scripts.
+        with (output / "evaluator.log").open("xb") as log:
+            result = subprocess.run(args, cwd=output, stdin=subprocess.DEVNULL,
+                stdout=log, stderr=subprocess.STDOUT, shell=False, timeout=120,
+                creationflags=NO_WINDOW, check=False)
+    except subprocess.TimeoutExpired:
+        return "Quality check timed out — partial local output; not verified."
+    report = output / "skillevaluator-quality.json"
+    if result.returncode != 0 or not report.is_file() or is_link(report):
+        return "Quality check not verified — inspect the separate local report and log."
+    return "Quality report created — quality only; security and effectiveness are not established."
+
 
 def report_snapshot(folder):
     """Record real directories and regular files only; never follow links."""
@@ -817,7 +868,7 @@ def main():
             if normalized != bundled_path and not normalized.startswith(bundled_path + os.sep):
                 cleaned.append(value)
         os.environ["PATH"] = os.pathsep.join(cleaned)
-    window.title("SkillSentinel | v0.4.3 TEST")
+    window.title("SkillSentinel | v0.5.0 TEST")
     window.geometry("1080x780")
     window.minsize(1040, 620)
     window.configure(bg="#edf2f5")
@@ -1065,6 +1116,7 @@ def main():
 6. Manage scans opens or deletes finished test archives. View Log opens the current operation log.
 7. Prepare report draft lets you select a local scan outcome and copy a short draft for manual maintainer review. No raw code or logs are sent. Check the recipient and use private reporting for sensitive issues.
 8. Check for updates opens the official release page. Test candidates are not stable releases.
+9. Check skill quality uses a separately installed trusted NVIDIA SkillEvaluator on your own skill folder. Review its separate quality report under quality-checks. Quality is not proof of security.
 
 УКРАЇНСЬКА
 1. Встановіть SkillSpector (для встановлення потрібен Інтернет).
@@ -1075,6 +1127,7 @@ def main():
 6. Manage scans відкриває або видаляє завершені тестові архіви. View Log відкриває журнал поточної операції.
 7. Prepare report draft дозволяє вибрати локальний результат, скопіювати чернетку і вручну повідомити розробника. Код і журнали не надсилаються. Чутливі проблеми повідомляйте приватно.
 8. Check for updates відкриває офіційну сторінку релізів. Тестові кандидати не є стабільними релізами.
+9. Check skill quality використовує окремо встановлений довірений NVIDIA SkillEvaluator для власної навички. Звіт зберігається в quality-checks. Якість не є доказом безпеки.
 """)
         body.configure(state="disabled")
         ttk.Button(dialog, text="Close", command=dialog.destroy).pack(pady=8)
@@ -1126,6 +1179,23 @@ def main():
         ttk.Button(actions, text="Copy reviewed draft", command=copy_draft).pack(side="left")
         ttk.Button(actions, text="Close", command=dialog.destroy).pack(side="right")
 
+    def quality_click():
+        if busy:
+            return
+        if not messagebox.askyesno("Offline quality check",
+            "Use NVIDIA SkillEvaluator's offline quality stage on a skill you own or are authorized to review. "
+            "Install the official evaluator separately. This does not run live agents, establish security, "
+            "or automatically install anything. Continue?"):
+            return
+        exe = filedialog.askopenfilename(title="Select trusted installed skillevaluator.exe",
+            filetypes=[("Installed NVIDIA SkillEvaluator", "skillevaluator.exe")])
+        if not exe:
+            return
+        skill = filedialog.askdirectory(title="Choose your own skill folder containing SKILL.md", mustexist=True)
+        if skill and messagebox.askyesno("Confirm local quality check",
+            "Run the installed quality checker on this folder? Reports stay local. Select only your own authorized project and trusted evaluator."):
+            start(lambda emit: run_quality_check(exe, skill, emit), "Checking skill quality (offline)...")
+
     def updates_click():
         import webbrowser
         if messagebox.askyesno("Check for updates", f"Installed: SkillSentinel {APP_VERSION} TEST. Open the official GitHub releases page? Downloads and installation remain manual."):
@@ -1144,6 +1214,9 @@ def main():
         b.pack(side="left", padx=(0, 8))
     tools_row = ttk.Frame(outer)
     tools_row.pack(fill="x", before=settings, pady=(0, 8))
+    quality_button = ttk.Button(tools_row, text="Check skill quality", command=quality_click)
+    quality_button.pack(side="left", padx=(0, 8))
+    controls.append(quality_button)
     ttk.Button(tools_row, text="View Log", command=view_log).pack(side="left", padx=(0, 8))
     ttk.Button(tools_row, text="How to use", command=help_click).pack(side="left", padx=(0, 8))
     ttk.Button(tools_row, text="Check for updates", command=updates_click).pack(side="left", padx=(0, 8))

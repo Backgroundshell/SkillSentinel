@@ -6,7 +6,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "archive/v0.4.1/AI_Skill_Scanner_v4.1_Launcher.exe"
 SOURCE = ROOT / "src/launcher.py"
-OUT = ROOT / "build/SkillSentinel-v0.4.3-test.exe"
+OUT = ROOT / "build/SkillSentinel-v0.5.0-test.exe"
 base = BASE.read_bytes()
 if hashlib.sha256(base).hexdigest() != "64094a0b6d83af18baa6a5cae12d0813665e08c12a11305f75bc04a8d81063cc":
     raise ValueError("Unexpected base launcher")
@@ -20,7 +20,7 @@ with zipfile.ZipFile(BASE) as old:
         out.writestr(old.getinfo("DISTLIB-LICENSE.txt"), old.read("DISTLIB-LICENSE.txt"))
         for name, content in (
             ("LICENSE", (ROOT / "LICENSE").read_bytes()),
-            ("README.txt", b"SkillSentinel v0.4.3 TEST. Requires Windows and Python; see the test branch documentation. Windows runtime verification is pending. Source: https://github.com/Backgroundshell/SkillSentinel/tree/test/v0.4.3\n"),
+            ("README.txt", b"SkillSentinel v0.5.0 TEST. Requires Windows and Python; see the test branch documentation. Windows runtime verification is pending. Source: https://github.com/Backgroundshell/SkillSentinel/tree/test/v0.5.0\n"),
         ):
             info = zipfile.ZipInfo(name, (2026, 12, 18, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
