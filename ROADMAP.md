@@ -46,3 +46,6 @@ The offline quality-only wrapper is implemented on the test branch. Confirm actu
 ## v0.5.1 — extension compatibility
 
 Initial local manifest inventory implemented. Deeper compatibility, archive handling and real-world verification remain planned. See TESTING.md.
+
+## v0.5.2 — PowerShell setup
+Source-based installer implemented in the test branch. Windows acceptance and transitive dependency lock/audit remain pending; portable package/standalone installer remain future proposals.

@@ -22,8 +22,13 @@ def install_paths():
     if not local:
         raise RuntimeError("LOCALAPPDATA is unavailable. Use your normal Windows account.")
     root = Path(local) / "AIWorkflow" / "SkillSpector"
-    env = root / ("venv-" + VERSION)
+    env = root / "setup-v0.5.2" / ("skillspector-" + VERSION)
     return root, env, env / "Scripts" / "python.exe", env / "Scripts" / "skillspector.exe"
+
+def evaluator_paths():
+    root, _, _, _ = install_paths()
+    env = root / "setup-v0.5.2" / "skillevaluator-1.5.0"
+    return env / "Scripts" / "python.exe", env / "Scripts" / "skillevaluator.exe"
 
 def run(args, emit, quiet=False):
     """Run only the explicitly selected installer/scanner command; no shell."""
@@ -100,7 +105,7 @@ def install(emit):
 def scan(target, emit):
     _, _, py, scanner = install_paths()
     if not installed_ok(py, scanner):
-        raise RuntimeError("Install SkillSpector using the Install button first.")
+        raise RuntimeError("Run the v0.5.2 PowerShell setup or repair mode first.")
     def inspect(path):
         emit("Static analysis only; reviewing a user-selected local skill.\n")
         result = run([scanner, "scan", path, "--no-llm",
@@ -118,11 +123,11 @@ def scan(target, emit):
         raise RuntimeError("Choose a local skill ZIP or SKILL.md file.")
     return inspect(path)
 
-REPORTS_DIR = "bulk-reports-test-0.5.1"
-APP_VERSION = "0.5.1"
+REPORTS_DIR = "bulk-reports-test-0.5.2"
+APP_VERSION = "0.5.2"
 MAX_ZIP_BYTES = 100 * 1024 * 1024
 MAX_ZIP_ENTRIES = 10000
-SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", "bulk-reports", "bulk-reports-test-0.4.2", "bulk-reports-test-0.4.3", "bulk-reports-test-0.5.0", "bulk-reports-test-0.5.1", "quality-checks", "extension-checks"}
+SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", "bulk-reports", "bulk-reports-test-0.4.2", "bulk-reports-test-0.4.3", "bulk-reports-test-0.5.0", "bulk-reports-test-0.5.1", "bulk-reports-test-0.5.2", "quality-checks", "extension-checks"}
 
 def desktop_ai():
     if os.name == "nt":
@@ -844,7 +849,7 @@ def scan_collection(root, emit, progress=lambda *_: None, deduplicate=True, work
     from datetime import datetime
     _, _, py, scanner = install_paths()
     if not installed_ok(py, scanner):
-        raise RuntimeError("Install SkillSpector using the Install button first.")
+        raise RuntimeError("Run the v0.5.2 PowerShell setup or repair mode first.")
     root = Path(root).resolve(strict=True)
     emit(f"Discovering local skills in: {root}\n")
     progress("Discovery", 0, 0, str(root))
@@ -931,7 +936,7 @@ def main():
             if normalized != bundled_path and not normalized.startswith(bundled_path + os.sep):
                 cleaned.append(value)
         os.environ["PATH"] = os.pathsep.join(cleaned)
-    window.title("SkillSentinel | v0.5.1 TEST")
+    window.title("SkillSentinel | v0.5.2 TEST")
     window.geometry("1080x780")
     window.minsize(1040, 620)
     window.configure(bg="#edf2f5")
@@ -1076,8 +1081,10 @@ def main():
         threading.Thread(target=worker, daemon=True).start()
 
     def install_click():
-        if messagebox.askyesno("Install scanner", "Download and install NVIDIA SkillSpector " + VERSION + " from PyPI into your local user environment?"):
-            start(install, "Installing SkillSpector...")
+        messagebox.showinfo("Setup and repair",
+            "Use Install-SkillSentinel.ps1 from the reviewed v0.5.2 source archive. "
+            "Setup installs the pinned scanner and evaluator in separate local environments. "
+            "Use -Mode Check to verify or -Mode Repair to reinstall.")
 
     def choose_click():
         path = filedialog.askopenfilename(title="Select a local skill archive or SKILL.md",
@@ -1171,7 +1178,7 @@ def main():
         body = scrolledtext.ScrolledText(dialog, wrap="word", padx=12, pady=12)
         body.pack(fill="both", expand=True)
         body.insert("1.0", """ENGLISH
-1. Install SkillSpector (internet needed only for installation).
+1. Run the v0.5.2 PowerShell setup before launching this app. Internet is required for installation.
 2. Scan one skill file (ZIP/SKILL.md) or scan a folder of skills.
 3. Choose parallel workers. Start with one or a few if resources are limited.
 4. Keep duplicate skipping enabled for repeated identical folders, or disable it for a fresh scan of every discovered target.
@@ -1179,11 +1186,11 @@ def main():
 6. Manage scans opens or deletes finished test archives. View Log opens the current operation log.
 7. Prepare report draft lets you select a local scan outcome and copy a short draft for manual maintainer review. No raw code or logs are sent. Check the recipient and use private reporting for sensitive issues.
 8. Check for updates opens the official release page. Test candidates are not stable releases.
-9. Check skill quality uses a separately installed trusted NVIDIA SkillEvaluator on your own skill folder. Review its separate quality report under quality-checks. Quality is not proof of security.
+9. Check skill quality uses the trusted NVIDIA SkillEvaluator installed by setup on your own skill folder. Review its separate quality report under quality-checks. Quality is not proof of security.
 10. Check extension inventories known Codex, Claude and portable plugin metadata. Review the separate extension-checks report. Inspect any skills with the existing scanner; a readable manifest is not proof of compatibility.
 
 УКРАЇНСЬКА
-1. Встановіть SkillSpector (для встановлення потрібен Інтернет).
+1. Запустіть PowerShell-інсталятор v0.5.2 перед запуском програми. Для встановлення потрібен Інтернет.
 2. Проскануйте один файл навички (ZIP/SKILL.md) або папку з навичками.
 3. Виберіть кількість паралельних процесів. За обмежених ресурсів почніть з одного або кількох процесів.
 4. Залиште пропуск ідентичних дублікатів увімкненим або вимкніть його для повторної перевірки всіх знайдених об'єктів.
@@ -1191,7 +1198,7 @@ def main():
 6. Manage scans відкриває або видаляє завершені тестові архіви. View Log відкриває журнал поточної операції.
 7. Prepare report draft дозволяє вибрати локальний результат, скопіювати чернетку і вручну повідомити розробника. Код і журнали не надсилаються. Чутливі проблеми повідомляйте приватно.
 8. Check for updates відкриває офіційну сторінку релізів. Тестові кандидати не є стабільними релізами.
-9. Check skill quality використовує окремо встановлений довірений NVIDIA SkillEvaluator для власної навички. Звіт зберігається в quality-checks. Якість не є доказом безпеки.
+9. Check skill quality використовує довірений NVIDIA SkillEvaluator, встановлений інсталятором для власної навички. Звіт зберігається в quality-checks. Якість не є доказом безпеки.
 10. Check extension перевіряє відомі метадані плагінів Codex, Claude й переносних плагінів. Окремий звіт міститься в extension-checks. Навички перевіряйте наявним сканером; читабельність маніфесту не підтверджує сумісність.
 """)
         body.configure(state="disabled")
@@ -1258,12 +1265,13 @@ def main():
             return
         if not messagebox.askyesno("Offline quality check",
             "Use NVIDIA SkillEvaluator's offline quality stage on a skill you own or are authorized to review. "
-            "Install the official evaluator separately. This does not run live agents, establish security, "
+            "Use the pinned evaluator installed by setup. This does not run live agents, establish security, "
             "or automatically install anything. Continue?"):
             return
-        exe = filedialog.askopenfilename(title="Select trusted installed skillevaluator.exe",
-            filetypes=[("Installed NVIDIA SkillEvaluator", "skillevaluator.exe")])
-        if not exe:
+        py, exe = evaluator_paths()
+        if not py.is_file() or not exe.is_file() or not probe([py, "-I", "-c",
+            "import sys, importlib.metadata as m; sys.exit(0 if m.version('skillevaluator') == '1.5.0' else 1)"]):
+            messagebox.showerror("Evaluator not ready", "Run the v0.5.2 setup or repair mode first.")
             return
         skill = filedialog.askdirectory(title="Choose your own skill folder containing SKILL.md", mustexist=True)
         if skill and messagebox.askyesno("Confirm local quality check",
@@ -1277,7 +1285,7 @@ def main():
                 messagebox.showinfo("Updates", "Visit https://github.com/Backgroundshell/SkillSentinel/releases")
 
     controls = [
-        ttk.Button(buttons, text="Install SkillSpector", command=install_click),
+        ttk.Button(buttons, text="Setup / repair help", command=install_click),
         ttk.Button(buttons, text="Scan one skill...", command=choose_click),
         ttk.Button(buttons, text="Scan folder...", command=choose_folder_click),
         ttk.Button(buttons, text="Open reports", command=reports_click),
@@ -1350,7 +1358,7 @@ def main():
         else:
             window.destroy()
     window.protocol("WM_DELETE_WINDOW", close)
-    append("1. Install the scanner using the first button.\n2. Select your worker count, then Scan folder... to pre-check and scan skill targets in parallel.\n3. Use Open reports to review the saved CSV summary, discovery notes and JSON results. No skills are activated.\n")
+    append("1. Run Install-SkillSentinel.ps1 before launching this app.\n2. Select your worker count, then Scan folder... to pre-check and scan skill targets in parallel.\n3. Use Open reports to review the saved CSV summary, discovery notes and JSON results. No skills are activated.\n")
     window.after(100, drain)
     window.after(1000, tick)
     window.mainloop()

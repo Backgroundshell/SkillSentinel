@@ -2,11 +2,11 @@
 
 **English** | [Українська](README.uk.md)
 
-> **Test branch:** v0.5.1 candidate. See [TESTING.md](TESTING.md). This is not the latest published release.
+> **Test branch:** v0.5.2 PowerShell installation candidate. [Install on Windows](INSTALLATION.md) | [Testing](TESTING.md). This is not the latest published release.
 
 **Current version: [Latest release](https://github.com/Backgroundshell/SkillSentinel/releases/latest)**
 
-[Current Windows launcher](https://github.com/Backgroundshell/SkillSentinel/releases/latest) | [All versions and release history](https://github.com/Backgroundshell/SkillSentinel/releases) | [Development test branch](https://github.com/Backgroundshell/SkillSentinel/tree/test/v0.5.1)
+[Current Windows launcher](https://github.com/Backgroundshell/SkillSentinel/releases/latest) | [All versions and release history](https://github.com/Backgroundshell/SkillSentinel/releases) | [Development test branch](https://github.com/Backgroundshell/SkillSentinel/tree/test/v0.5.2)
 
 SkillSentinel is a Windows security-scanning frontend for AI agent skills, powered by NVIDIA SkillSpector. It provides bulk discovery, parallel static inspection, structured reports, and mechanisms for distinguishing findings from incomplete analysis. Its goal is to reduce missed threats and unnecessary false alarms, without treating any automated verdict as proof of safety.
 
@@ -158,7 +158,7 @@ Historical executables and bundled components still require verification of thei
 
 ## Using the v0.5.1 test candidate
 
-Download the test executable from [TESTING.md](TESTING.md); v0.4.1 remains the published release. Select **How to use** for step-by-step English and Ukrainian instructions. **Prepare report draft** opens a completed scan ZIP and prepares a local, editable review request. It does not upload code, raw logs or paths; verify the maintainer and report sensitive findings privately. **Check for updates** opens the official release page after confirmation; installation remains manual. The [v0.4.2 test branch](https://github.com/Backgroundshell/SkillSentinel/tree/test/v0.4.2) is preserved.
+Download the test executable from [TESTING.md](TESTING.md); v0.5.0 is the latest published release. Select **How to use** for step-by-step English and Ukrainian instructions. **Prepare report draft** opens a completed scan ZIP and prepares a local, editable review request. It does not upload code, raw logs or paths; verify the maintainer and report sensitive findings privately. **Check for updates** opens the official release page after confirmation; installation remains manual. The [v0.4.2 test branch](https://github.com/Backgroundshell/SkillSentinel/tree/test/v0.4.2) is preserved.
 
 ## Optional skill quality evaluation (v0.5.1 test)
 
@@ -169,3 +169,7 @@ Download the test executable from [TESTING.md](TESTING.md); v0.4.1 remains the p
 ## v0.5.1 local extension metadata check
 
 Select **Check extension** and choose your local Codex, Claude or portable plugin folder. Recognizes standard manifest locations and inventories known fixed configuration files, including MCP. Only JSON readability and manifest name presence are assessed; values are not copied into the report. Nothing is loaded or invoked. Review individual skills separately using the existing security and quality workflows. The result does not verify compatibility or safety. Full plugin evaluation and archive support remain planned.
+
+## v0.5.2 test installation
+
+Download and extract the [v0.5.2 source ZIP](https://github.com/Backgroundshell/SkillSentinel/archive/refs/heads/test/v0.5.2.zip), review the installer, then run `.\\Install-SkillSentinel.ps1` in PowerShell from the extracted folder. See [INSTALLATION.md](INSTALLATION.md) for confirmation steps, dependencies, verification and repair. The current candidate uses the Python windowed interpreter directly; there is no new self-extracting EXE.

@@ -174,5 +174,19 @@ class ExtensionInventoryTests(unittest.TestCase):
         self.assertEqual(launcher.extension_inventory(self.root)["manifests"]["portable"], "unsupported size or type")
 
 
+class SetupLayoutTests(unittest.TestCase):
+    def test_scanner_and_evaluator_separate_versioned_environments(self):
+        from unittest.mock import patch
+        import os
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"LOCALAPPDATA": tmp}):
+            root, scanner_env, scanner_py, scanner_exe = launcher.install_paths()
+            evaluator_py, evaluator_exe = launcher.evaluator_paths()
+            self.assertEqual(scanner_env, root / "setup-v0.5.2" / "skillspector-2.14.0")
+            self.assertEqual(evaluator_py.parent.parent, root / "setup-v0.5.2" / "skillevaluator-1.5.0")
+            self.assertNotEqual(scanner_py.parent, evaluator_py.parent)
+            self.assertEqual(scanner_exe.name, "skillspector.exe")
+            self.assertEqual(evaluator_exe.name, "skillevaluator.exe")
+
+
 if __name__=='__main__': unittest.main()
 

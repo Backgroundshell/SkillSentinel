@@ -26,3 +26,6 @@ All five historical executables archived and published as releases (originally p
 ## v0.5.1 test candidate
 - Local Codex / Claude / portable extension manifest inventory and separate metadata report; no activation, no runtime compatibility guarantee.
 - 21 unit tests passed; actual compatibility and Windows runtime pending.
+
+## v0.5.2 test candidate
+- Reviewed-source PowerShell installer, official pinned and SHA-256-verified NVIDIA wheels, separate versioned environments, desktop shortcut, Check/Repair modes and bilingual guides. No new EXE wrapper. 22 Python unit tests passed; PowerShell and Windows runtime unverified.
