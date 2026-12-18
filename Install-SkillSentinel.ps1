@@ -108,13 +108,29 @@ Install-Wheel -Python $scannerPy -Url 'https://github.com/NVIDIA/SkillSpector/re
 Install-Wheel -Python $evaluatorPy -Url 'https://github.com/NVIDIA/SkillEvaluator/releases/download/v1.5.0/skillevaluator-1.5.0-py3-none-any.whl' -Digest '9acde4d2cd2012f4964edfdc0b56a0e4781a49a9b8aca5994ab6dbe073171d3b' -Filename 'skillevaluator-1.5.0-py3-none-any.whl'
 Copy-Item -LiteralPath $source -Destination (Join-Path $app 'launcher.py') -Force
 Check-Setup
+# WScript.Shell can corrupt non-ASCII redirected Desktop paths. Create the
+# shortcut under our local setup folder, then copy it with Unicode-aware .NET.
 $desktop = [Environment]::GetFolderPath('DesktopDirectory')
-if (-not $desktop -or -not (Test-Path -LiteralPath $desktop -PathType Container)) { throw 'Setup completed, but Desktop directory is unavailable.' }
-$shell = New-Object -ComObject WScript.Shell
-$shortcut = $shell.CreateShortcut((Join-Path $desktop 'SkillSentinel v0.5.2 TEST.lnk'))
-$shortcut.TargetPath = $scannerW
-$shortcut.Arguments = '-I "' + (Join-Path $app 'launcher.py') + '"'
-$shortcut.WorkingDirectory = $app
-$shortcut.Description = 'SkillSentinel v0.5.2 TEST - local review'
-$shortcut.Save()
-Write-Host 'Created the SkillSentinel v0.5.2 TEST desktop shortcut. No skill was installed or activated.' -ForegroundColor Green
+$shortcutName = 'SkillSentinel v0.5.2 TEST.lnk'
+$localShortcut = Join-Path $setup $shortcutName
+$launcherPath = Join-Path $app 'launcher.py'
+try {
+    $shell = New-Object -ComObject WScript.Shell
+    $shortcut = $shell.CreateShortcut($localShortcut)
+    $shortcut.TargetPath = $scannerW
+    $shortcut.Arguments = '-I "' + $launcherPath + '"'
+    $shortcut.WorkingDirectory = $app
+    $shortcut.Description = 'SkillSentinel v0.5.2 TEST - local review'
+    $shortcut.Save()
+    if (-not (Test-Path -LiteralPath $localShortcut -PathType Leaf)) { throw 'Local shortcut was not created.' }
+    if ($desktop -and (Test-Path -LiteralPath $desktop -PathType Container)) {
+        [System.IO.File]::Copy($localShortcut, (Join-Path $desktop $shortcutName), $true)
+        Write-Host 'Created the SkillSentinel v0.5.2 TEST desktop shortcut.' -ForegroundColor Green
+    } else {
+        Write-Warning "Desktop unavailable; local shortcut: $localShortcut"
+    }
+} catch {
+    Write-Warning "Shortcut creation failed: $($_.Exception.Message)"
+    Write-Host "The installation is complete. Launch using: & '$scannerW' -I '$launcherPath'"
+}
+Write-Host 'Setup dependency checks passed. No skill was installed or activated.' -ForegroundColor Green
