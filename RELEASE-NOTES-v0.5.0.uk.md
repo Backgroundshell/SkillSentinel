@@ -9,3 +9,6 @@
 Файл релізу: [SkillSentinel-v0.5.0.exe](release-builds/SkillSentinel-v0.5.0.exe)
 
 SHA-256: `1359236e7a150952faf0ea56a8e5aec05649755bdd7bff7a0bc5ac0d80098efc`
+
+## Виправлення пакування запуску
+Початковий файл може видавати помилку `Failed to find shebang`. Виправлена збірка використовує окремий ZIP з відносними зміщеннями. 16 тестів пройдено, структуру ZIP перевірено; запуск у Windows ще не підтверджено. Використовуйте [SkillSentinel-v0.5.0-launcher-fix.exe](release-builds/SkillSentinel-v0.5.0-launcher-fix.exe). SHA-256: `0dd995e0ae623ee2f83003992f944bdfc9716a17c0578812f0d2a7bb5906b54c`.
