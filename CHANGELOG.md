@@ -22,3 +22,7 @@ All five historical executables archived and published as releases (originally p
 - Optional NVIDIA SkillEvaluator offline quality-check integration for a single authorized skill folder and a separately installed trusted evaluator. Local reports are separate from security findings.
 - No live agent evaluations, model calls, automatic dependency installation or publication.
 - 16 focused Python tests passed on Linux; CLI/Windows runtime validation pending.
+
+## v0.5.1 test candidate
+- Local Codex / Claude / portable extension manifest inventory and separate metadata report; no activation, no runtime compatibility guarantee.
+- 21 unit tests passed; actual compatibility and Windows runtime pending.

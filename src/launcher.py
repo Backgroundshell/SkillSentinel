@@ -118,11 +118,11 @@ def scan(target, emit):
         raise RuntimeError("Choose a local skill ZIP or SKILL.md file.")
     return inspect(path)
 
-REPORTS_DIR = "bulk-reports-test-0.5.0"
-APP_VERSION = "0.5.0"
+REPORTS_DIR = "bulk-reports-test-0.5.1"
+APP_VERSION = "0.5.1"
 MAX_ZIP_BYTES = 100 * 1024 * 1024
 MAX_ZIP_ENTRIES = 10000
-SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", "bulk-reports", "bulk-reports-test-0.4.2", "bulk-reports-test-0.4.3", "bulk-reports-test-0.5.0", "quality-checks"}
+SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", "bulk-reports", "bulk-reports-test-0.4.2", "bulk-reports-test-0.4.3", "bulk-reports-test-0.5.0", "bulk-reports-test-0.5.1", "quality-checks", "extension-checks"}
 
 def desktop_ai():
     if os.name == "nt":
@@ -316,6 +316,69 @@ def build_precheck(items, progress):
 def report_root():
     root, _, _, _ = install_paths()
     return root / REPORTS_DIR
+
+def extension_inventory(folder):
+    """Recognize local plugin metadata only, without invoking or loading a plugin."""
+    import json
+    root = Path(folder)
+    if not root.is_dir() or any(is_link(p) for p in (root, *root.parents)):
+        raise ValueError("Choose a local, non-linked plugin folder.")
+    root = root.resolve()
+    manifest_paths = (("portable", "plugin.json"),
+                      ("codex", ".codex-plugin/plugin.json"),
+                      ("claude", ".claude-plugin/plugin.json"))
+    config_paths = (("portable MCP", "mcp.json"), ("MCP", ".mcp.json"),
+                    ("Codex app", ".app.json"), ("hooks", "hooks/hooks.json"))
+    def parse_fixed(relative):
+        current = root
+        for part in Path(relative).parts:
+            current = current / part
+            if is_link(current):
+                return "linked; not read", None
+        if not current.exists():
+            return "absent", None
+        if not current.is_file() or current.stat().st_size > 256 * 1024:
+            return "unsupported size or type", None
+        try:
+            with current.open("rb") as stream:
+                raw = stream.read(256 * 1024 + 1)
+            if len(raw) > 256 * 1024:
+                return "oversized; not read", None
+            value = json.loads(raw.decode("utf-8-sig"))
+            if not isinstance(value, dict):
+                return "JSON object required", None
+            return "JSON object readable", value
+        except (OSError, UnicodeError, ValueError, RecursionError):
+            return "unreadable or invalid JSON", None
+    manifests = {}
+    configs = {}
+    for kind, relative in manifest_paths:
+        status, value = parse_fixed(relative)
+        if value is not None and not (isinstance(value.get("name"), str) and value["name"].strip()):
+            status = "readable; missing non-empty name"
+        manifests[kind] = status
+    for kind, relative in config_paths:
+        status, _ = parse_fixed(relative)
+        configs[kind] = status
+    return {"check": "local extension metadata inventory only",
+        "manifests": manifests, "configuration_files": configs,
+        "compatibility": "not established", "security": "not evaluated by this check",
+        "notes": "No manifest-controlled path, command, hook, connector or MCP server is loaded."}
+
+
+def inspect_extension(folder, emit):
+    import json
+    result = extension_inventory(folder)
+    base = report_root() / "extension-checks"
+    base.mkdir(parents=True, exist_ok=True)
+    output = Path(tempfile.mkdtemp(prefix="extension-", dir=base))
+    (output / "extension-metadata.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+    emit("Extension metadata only; no plugin activated.\n")
+    for kind, status in result["manifests"].items():
+        emit(f"{kind}: {status}\n")
+    emit(f"Separate local metadata report: {output}\n")
+    return "Metadata report created — inspect skills separately; compatibility and safety not established."
+
 
 def quality_check_plan(executable, skill, reports):
     """Validate a manually selected installed evaluator and a single owned skill."""
@@ -868,7 +931,7 @@ def main():
             if normalized != bundled_path and not normalized.startswith(bundled_path + os.sep):
                 cleaned.append(value)
         os.environ["PATH"] = os.pathsep.join(cleaned)
-    window.title("SkillSentinel | v0.5.0 TEST")
+    window.title("SkillSentinel | v0.5.1 TEST")
     window.geometry("1080x780")
     window.minsize(1040, 620)
     window.configure(bg="#edf2f5")
@@ -1117,6 +1180,7 @@ def main():
 7. Prepare report draft lets you select a local scan outcome and copy a short draft for manual maintainer review. No raw code or logs are sent. Check the recipient and use private reporting for sensitive issues.
 8. Check for updates opens the official release page. Test candidates are not stable releases.
 9. Check skill quality uses a separately installed trusted NVIDIA SkillEvaluator on your own skill folder. Review its separate quality report under quality-checks. Quality is not proof of security.
+10. Check extension inventories known Codex, Claude and portable plugin metadata. Review the separate extension-checks report. Inspect any skills with the existing scanner; a readable manifest is not proof of compatibility.
 
 УКРАЇНСЬКА
 1. Встановіть SkillSpector (для встановлення потрібен Інтернет).
@@ -1128,6 +1192,7 @@ def main():
 7. Prepare report draft дозволяє вибрати локальний результат, скопіювати чернетку і вручну повідомити розробника. Код і журнали не надсилаються. Чутливі проблеми повідомляйте приватно.
 8. Check for updates відкриває офіційну сторінку релізів. Тестові кандидати не є стабільними релізами.
 9. Check skill quality використовує окремо встановлений довірений NVIDIA SkillEvaluator для власної навички. Звіт зберігається в quality-checks. Якість не є доказом безпеки.
+10. Check extension перевіряє відомі метадані плагінів Codex, Claude й переносних плагінів. Окремий звіт міститься в extension-checks. Навички перевіряйте наявним сканером; читабельність маніфесту не підтверджує сумісність.
 """)
         body.configure(state="disabled")
         ttk.Button(dialog, text="Close", command=dialog.destroy).pack(pady=8)
@@ -1179,6 +1244,15 @@ def main():
         ttk.Button(actions, text="Copy reviewed draft", command=copy_draft).pack(side="left")
         ttk.Button(actions, text="Close", command=dialog.destroy).pack(side="right")
 
+    def extension_click():
+        if busy:
+            return
+        folder = filedialog.askdirectory(title="Choose your local Codex or Claude plugin folder", mustexist=True)
+        if folder and messagebox.askyesno("Check extension metadata",
+            "Read known plugin manifest and configuration files only? Nothing is loaded or executed. "
+            "This is not a security verdict or a complete compatibility test."):
+            start(lambda emit: inspect_extension(folder, emit), "Checking local extension metadata...")
+
     def quality_click():
         if busy:
             return
@@ -1217,6 +1291,9 @@ def main():
     quality_button = ttk.Button(tools_row, text="Check skill quality", command=quality_click)
     quality_button.pack(side="left", padx=(0, 8))
     controls.append(quality_button)
+    extension_button = ttk.Button(tools_row, text="Check extension", command=extension_click)
+    extension_button.pack(side="left", padx=(0, 8))
+    controls.append(extension_button)
     ttk.Button(tools_row, text="View Log", command=view_log).pack(side="left", padx=(0, 8))
     ttk.Button(tools_row, text="How to use", command=help_click).pack(side="left", padx=(0, 8))
     ttk.Button(tools_row, text="Check for updates", command=updates_click).pack(side="left", padx=(0, 8))

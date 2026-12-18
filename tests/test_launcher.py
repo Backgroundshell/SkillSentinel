@@ -138,5 +138,41 @@ class QualityCheckTests(unittest.TestCase):
             self.assertIn("not verified", launcher.run_quality_check(self.exe, self.skill, lambda _: None))
 
 
+class ExtensionInventoryTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+    def write(self, name, data):
+        p = self.root / name
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(data, encoding="utf-8")
+    def test_supported_manifest_layouts(self):
+        for name in ("plugin.json", ".codex-plugin/plugin.json", ".claude-plugin/plugin.json"):
+            self.write(name, '{"name":"example"}')
+        report = launcher.extension_inventory(self.root)
+        self.assertEqual(set(report["manifests"].values()), {"JSON object readable"})
+        self.assertEqual(report["compatibility"], "not established")
+    def test_invalid_and_missing_name(self):
+        self.write(".codex-plugin/plugin.json", "{")
+        self.write(".claude-plugin/plugin.json", "{}")
+        report = launcher.extension_inventory(self.root)
+        self.assertEqual(report["manifests"]["codex"], "unreadable or invalid JSON")
+        self.assertEqual(report["manifests"]["claude"], "readable; missing non-empty name")
+    def test_configuration_values_not_exposed(self):
+        self.write(".mcp.json", '{"mcpServers":{"private-secret":{"command":"untrusted"}}}')
+        report = launcher.extension_inventory(self.root)
+        self.assertEqual(report["configuration_files"]["MCP"], "JSON object readable")
+        self.assertNotIn("private-secret", json.dumps(report))
+        self.assertNotIn("untrusted", json.dumps(report))
+    def test_manifest_symlink_not_read(self):
+        self.write("elsewhere.json", '{"name":"secret"}')
+        (self.root / "plugin.json").symlink_to(self.root / "elsewhere.json")
+        self.assertEqual(launcher.extension_inventory(self.root)["manifests"]["portable"], "linked; not read")
+    def test_oversized_manifest(self):
+        self.write("plugin.json", "x" * (256 * 1024 + 1))
+        self.assertEqual(launcher.extension_inventory(self.root)["manifests"]["portable"], "unsupported size or type")
+
+
 if __name__=='__main__': unittest.main()
 

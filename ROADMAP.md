@@ -42,3 +42,7 @@ Investigate NVIDIA's skill evaluation tooling as a possible optional add-on or s
 ## v0.5.0 — optional quality evaluation candidate
 
 The offline quality-only wrapper is implemented on the test branch. Confirm actual CLI and Windows behavior before stable release. Live agent evaluation, harness/overlap checks and any external AI remain separate unapproved proposals.
+
+## v0.5.1 — extension compatibility
+
+Initial local manifest inventory implemented. Deeper compatibility, archive handling and real-world verification remain planned. See TESTING.md.

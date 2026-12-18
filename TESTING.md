@@ -1,4 +1,4 @@
-# SkillSentinel v0.5.0 — developer and test documentation
+# SkillSentinel v0.5.1 — developer and test documentation
 
 **English** | [Українська](TESTING.uk.md)
 
@@ -70,7 +70,7 @@ These states describe reported inspection coverage, not whether a skill is safe.
 
 ### Local reports and archive lifecycle
 
-Test storage: `%LOCALAPPDATA%\AIWorkflow\SkillSpector\bulk-reports-test-0.5.0`.
+Test storage: `%LOCALAPPDATA%\AIWorkflow\SkillSpector\bulk-reports-test-0.5.1`.
 
 | Output | Contents |
 | --- | --- |
@@ -97,7 +97,7 @@ The legacy named-build helper and embedded skill have been removed from the cand
 
 ## Windows acceptance testing
 
-Use [SkillSentinel-v0.5.0-test.exe](test-builds/SkillSentinel-v0.5.0-test.exe). SHA-256: `785e977969cec29ef77e992cb497c7727730fbb62e0551382c356d9f5fbe9c6e`.
+Use [SkillSentinel-v0.5.1-test.exe](test-builds/SkillSentinel-v0.5.1-test.exe). SHA-256: `6ff6bdc0e93bc4320ce45c68b83bcfac07ae2f180d23d6fff14b6dd846db2ff7`.
 
 Use controlled benign fixtures rather than executing untrusted skills. Record the Windows version, Python and engine versions, worker count, artifact hash, observations and pass/fail for each check.
 
@@ -114,7 +114,7 @@ Use controlled benign fixtures rather than executing untrusted skills. Record th
 
 ## Automated tests and build
 
-Sixteen focused unit tests passed under Python 3.12 on Linux, including four report-draft tests and six quality workflow tests using mocked subprocesses. They check archive integrity, non-overwriting publication, missing-summary rejection, linked-file rejection, management scope and separation of coverage from risk. They do not prove all scanner paths, concurrent scheduling, Windows-specific filesystem behavior or the GUI work.
+Twenty-one focused unit tests passed under Python 3.12 on Linux, including four report-draft tests and six quality workflow tests using mocked subprocesses. They check archive integrity, non-overwriting publication, missing-summary rejection, linked-file rejection, management scope and separation of coverage from risk. They do not prove all scanner paths, concurrent scheduling, Windows-specific filesystem behavior or the GUI work.
 
 From the branch root, run developer tests:
 
@@ -148,7 +148,7 @@ Resource-limited scan retries, contextual AI, independent analyzers, expanded co
 
 Do not promote this candidate to Latest until reviewed and approved by the owner.
 
-## v0.5.0 usability, reporting and updates
+## v0.5.1 usability, reporting and updates
 
 - **How to use**: read the bilingual first-use guide.
 - **Prepare report draft**: select a completed batch report ZIP, select a scan result, review the conservative status and edit the draft. Only the bounded CSV summary is read; the ZIP is not extracted. Source, logs, local paths and credentials are not automatically copied. The user manually verifies the maintainer and sends the report privately if appropriate. No automatic GitHub issue submission or accusation is made.
@@ -172,3 +172,7 @@ The optional **Check skill quality** action is based on NVIDIA's [offline quicks
 - [ ] Check the actual evaluator performs the offline quality-only stage; no agent activation or external model calls.
 
 The six added Python tests use a mock executable and a mocked subprocess. They verify path guards and wrapper behavior, not NVIDIA's CLI or actual evaluation accuracy. Full Windows testing is pending.
+
+## Extension metadata check (v0.5.1)
+
+The local inventory recognizes the portable `plugin.json`, `.codex-plugin/plugin.json`, and `.claude-plugin/plugin.json` layouts, plus fixed MCP, hook and app configuration paths. Each JSON file is checked as an object, with a 256 KiB read limit, and plugin name presence is noted. Links are rejected; configuration values, referenced paths and command bodies are not exported or followed. No extension is installed, activated, or executed. Local metadata reports are isolated in `extension-checks`. This inventories formats, not complete schema or actual runtime compatibility. Test five cases: recognized layouts, malformed or missing name, private values not exported, linked file, oversized file. Windows GUI and real plugin compatibility remain pending. ZIP extension packages and deeper compatibility remain future work.
