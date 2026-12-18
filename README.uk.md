@@ -172,4 +172,6 @@ SkillSentinel не може гарантувати виявлення всіх �
 
 ## Тестове встановлення v0.5.2
 
-Завантажте й розпакуйте [ZIP вихідного коду](https://github.com/Backgroundshell/SkillSentinel/archive/refs/heads/test/v0.5.2.zip), перегляньте інсталятор і виконайте `.\\Install-SkillSentinel.ps1` у PowerShell з розпакованої папки. Див. [INSTALLATION.uk.md](INSTALLATION.uk.md). Кандидат запускається через Python без нової оболонки EXE.
+Завантажте й розпакуйте [ZIP вихідного коду](https://github.com/Backgroundshell/SkillSentinel/archive/refs/heads/test/v0.5.2.zip), перегляньте інсталятор і виконайте `.\\Install-SkillSentinel.ps1` у PowerShell з розпакованої папки. Див. [INSTALLATION.uk.md](INSTALLATION.uk.md). Встановлений ярлик запускає програму безпосередньо через Python.
+
+Необов’язковий тестовий файл: [SkillSentinel-v0.5.2-test.exe](test-builds/SkillSentinel-v0.5.2-test.exe). Спочатку запустіть інсталятор; файл потребує встановленого Python та двох середовищ NVIDIA. Якщо запуск не вдається, використовуйте ярлик. Запуск у Windows ще не підтверджено. SHA-256: `cb440eb057353d755b673ee047e61fc5de2882114402cc3800f6540699bcb868`.

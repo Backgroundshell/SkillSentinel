@@ -172,4 +172,6 @@ Select **Check extension** and choose your local Codex, Claude or portable plugi
 
 ## v0.5.2 test installation
 
-Download and extract the [v0.5.2 source ZIP](https://github.com/Backgroundshell/SkillSentinel/archive/refs/heads/test/v0.5.2.zip), review the installer, then run `.\\Install-SkillSentinel.ps1` in PowerShell from the extracted folder. See [INSTALLATION.md](INSTALLATION.md) for confirmation steps, dependencies, verification and repair. The current candidate uses the Python windowed interpreter directly; there is no new self-extracting EXE.
+Download and extract the [v0.5.2 source ZIP](https://github.com/Backgroundshell/SkillSentinel/archive/refs/heads/test/v0.5.2.zip), review the installer, then run `.\\Install-SkillSentinel.ps1` in PowerShell from the extracted folder. See [INSTALLATION.md](INSTALLATION.md) for confirmation steps, dependencies, verification and repair. The installed shortcut uses the Python windowed interpreter directly.
+
+Optional test launcher: [SkillSentinel-v0.5.2-test.exe](test-builds/SkillSentinel-v0.5.2-test.exe). Run setup first; the launcher requires installed Python and the two NVIDIA environments. Prefer the desktop shortcut if the launcher fails. Windows launch remains unverified. SHA-256: `cb440eb057353d755b673ee047e61fc5de2882114402cc3800f6540699bcb868`.

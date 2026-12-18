@@ -37,3 +37,5 @@ Check verifies local package metadata and dependency consistency without install
 - The two top-level wheels are pinned and verified against GitHub release digests; transitive dependencies are selected by pip and not fully hash-locked.
 - This is an unsigned source-based test installation. Installation is online; no automatic update or skill activation. The wrapper is not a network sandbox.
 - [SkillSpector v2.14.0](https://github.com/NVIDIA/SkillSpector/releases/tag/v2.14.0) and [SkillEvaluator v1.5.0](https://github.com/NVIDIA/SkillEvaluator/releases/tag/v1.5.0).
+
+Optional test launcher: [SkillSentinel-v0.5.2-test.exe](test-builds/SkillSentinel-v0.5.2-test.exe). Run setup first; the launcher requires installed Python and the two NVIDIA environments. Prefer the desktop shortcut if the launcher fails. Windows launch remains unverified. SHA-256: `cb440eb057353d755b673ee047e61fc5de2882114402cc3800f6540699bcb868`.
