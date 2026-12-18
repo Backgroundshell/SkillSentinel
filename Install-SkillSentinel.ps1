@@ -32,14 +32,24 @@ function Find-Python {
     $launcher = Get-Command py.exe -CommandType Application -ErrorAction SilentlyContinue
     if ($launcher) {
         foreach ($selector in @('-3.13','-3.12')) {
-            $candidate = & $launcher.Source $selector -I -c 'import sys; print(sys.executable)' 2>$null
-            if ($LASTEXITCODE -eq 0 -and $candidate) { $candidates += [string]($candidate | Select-Object -Last 1) }
+            # Windows PowerShell 5.1 can turn native stderr into a terminating
+            # error with ErrorActionPreference=Stop. A missing runtime is expected.
+            try {
+                $candidate = & $launcher.Source $selector -I -c 'import sys; print(sys.executable)' 2>$null
+                if ($LASTEXITCODE -eq 0 -and $candidate) { $candidates += [string]($candidate | Select-Object -Last 1) }
+            } catch {
+                continue
+            }
         }
     }
     foreach ($candidate in $candidates) {
         if (Test-Path -LiteralPath $candidate -PathType Leaf) {
-            & $candidate -I -c 'import sys, tkinter; sys.exit(0 if sys.version_info[:2] in ((3,12),(3,13)) and sys.prefix == sys.base_prefix else 1)' 2>$null
-            if ($LASTEXITCODE -eq 0) { return $candidate }
+            try {
+                & $candidate -I -c 'import sys, tkinter; sys.exit(0 if sys.version_info[:2] in ((3,12),(3,13)) and sys.prefix == sys.base_prefix else 1)' 2>$null
+                if ($LASTEXITCODE -eq 0) { return $candidate }
+            } catch {
+                continue
+            }
         }
     }
     return $null
