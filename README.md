@@ -1,5 +1,7 @@
 # SkillSentinel
 
+**English** | [Українська](README.uk.md)
+
 **Current version: [Latest release](https://github.com/Backgroundshell/SkillSentinel/releases/latest)**
 
 [Current Windows launcher](https://github.com/Backgroundshell/SkillSentinel/releases/latest) | [All versions and release history](https://github.com/Backgroundshell/SkillSentinel/releases) | [Development test branch](https://github.com/Backgroundshell/SkillSentinel/tree/test/v0.4.2)
